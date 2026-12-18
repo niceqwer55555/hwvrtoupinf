@@ -1,6 +1,7 @@
 package dev.pulsar.home;
 
 import android.content.Context;
+import android.content.res.AssetManager;
 import android.net.Uri;
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -25,7 +26,55 @@ public final class Runtime82Importer {
 
     public static boolean isInstalled(Context context) {
         File runtimeDir = getRuntimeDir(context);
+        if (!new File(runtimeDir, "libarvr_slam.so").isFile() || !new File(runtimeDir, "libc++_shared.so").isFile()) {
+            installFromAssets(context);
+        }
         return new File(runtimeDir, "libarvr_slam.so").isFile() && new File(runtimeDir, "libc++_shared.so").isFile();
+    }
+
+    /* 从 APK 内置 assets/arm64-v8a 自动安装 3.5.0.82 运行时库（开箱即用） */
+    private static void installFromAssets(Context context) {
+        File runtimeDir = getRuntimeDir(context);
+        if (!runtimeDir.exists() && !runtimeDir.mkdirs()) {
+            return;
+        }
+        AssetManager assets = context.getAssets();
+        byte[] buf = new byte[65536];
+        for (String lib : REQUIRED_LIBS) {
+            File out = new File(runtimeDir, lib);
+            if (out.isFile()) {
+                continue;
+            }
+            InputStream in = null;
+            FileOutputStream fos = null;
+            try {
+                in = assets.open("arm64-v8a/" + lib);
+                fos = new FileOutputStream(out);
+                int r;
+                while ((r = in.read(buf)) > 0) {
+                    fos.write(buf, 0, r);
+                }
+                fos.close();
+                fos = null;
+                out.setReadable(true, true);
+                out.setExecutable(true, true);
+            } catch (IOException e) {
+                // 单个库解压失败时忽略，由后续 isInstalled 校验决定结果
+            } finally {
+                if (fos != null) {
+                    try {
+                        fos.close();
+                    } catch (IOException ignored) {
+                    }
+                }
+                if (in != null) {
+                    try {
+                        in.close();
+                    } catch (IOException ignored) {
+                    }
+                }
+            }
+        }
     }
 
     public static String importFromUri(Context context, Uri uri) throws Exception {
