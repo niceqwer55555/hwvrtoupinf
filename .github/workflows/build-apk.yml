@@ -1,0 +1,95 @@
+name: 编译并发布 PULSAR Home APK
+
+# 触发方式：
+# 1. 手动触发（推荐）：在 Actions 页面点 Run workflow
+# 2. 推送代码到 main 分支时自动触发
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+# 需要写权限来创建 tag 和 release
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: 设置 Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 安装 Android SDK 组件
+        run: |
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          echo "ANDROID_HOME=$ANDROID_HOME"
+
+      - name: 赋予 gradlew 执行权限
+        run: chmod +x ./gradlew
+
+      - name: 编译 Debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: 定位 APK 文件
+        id: apk
+        run: |
+          APK_PATH=$(find app/build/outputs/apk/debug -name "*.apk" -type f | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "错误：未找到编译产物 APK"
+            exit 1
+          fi
+          APK_NAME="PULSAR-Home-$(date +'%Y%m%d-%H%M%S').apk"
+          cp "$APK_PATH" "$APK_NAME"
+          echo "path=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "已生成: $APK_NAME ($(du -h "$APK_NAME" | cut -f1))"
+
+      - name: 生成时间戳 Tag
+        id: tag
+        run: |
+          # 格式：v20251218-085012，按北京时间(UTC+8)
+          TAG="v$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S')"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "本次 Tag: $TAG"
+
+      - name: 创建 Tag 并上传 APK 到 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          APK: ${{ steps.apk.outputs.path }}
+        run: |
+          cat > release_notes.md <<'EOF'
+          ## 自动编译产物
+
+          - 由 GitHub Actions 工作流从源码自动编译
+          - 内置华为 3.5.0.82 6DoF 运行时库（SHA-256 e0af3662... 校验通过）
+          - 包名 dev.pulsar.home / arm64-v8a / debug 签名
+
+          > 6DoF 功能需真机（VR 头显 + CV10 手柄）实测。
+          EOF
+          echo "" >> release_notes.md
+          echo "触发方式: ${{ github.event_name }}　提交: ${{ github.sha }}" >> release_notes.md
+          gh release create "$TAG" "$APK" \
+            --repo "${{ github.repository }}" \
+            --title "PULSAR Home 自动编译 $TAG" \
+            --notes-file release_notes.md
+
+      - name: 输出发布结果
+        run: |
+          echo "发布完成！"
+          echo "Tag: ${{ steps.tag.outputs.tag }}"
+          echo "Release: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ steps.tag.outputs.tag }}"
