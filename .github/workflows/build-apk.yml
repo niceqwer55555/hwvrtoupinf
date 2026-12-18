@@ -54,7 +54,7 @@ jobs:
             echo "错误：未找到编译产物 APK"
             exit 1
           fi
-          APK_NAME="PULSAR-Home-$(date +'%Y%m%d-%H%M%S').apk"
+          APK_NAME="PULSAR-Home-$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S').apk"
           cp "$APK_PATH" "$APK_NAME"
           echo "path=$APK_NAME" >> "$GITHUB_OUTPUT"
           echo "已生成: $APK_NAME ($(du -h "$APK_NAME" | cut -f1))"
@@ -62,8 +62,8 @@ jobs:
       - name: 生成时间戳 Tag
         id: tag
         run: |
-          # 格式：v20251218-085012，按北京时间(UTC+8)
-          TAG="v$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S')"
+          # 格式：v20261218-085012-<run号>，按北京时间(UTC+8)，附 run 号防同分钟内冲突
+          TAG="v$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S')-${{ github.run_number }}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "本次 Tag: $TAG"
 
