@@ -1,35 +1,53 @@
-# PULSAR Home 逆向源代码
+# PULSAR 逆向源代码（v2 · 双应用）
 
-本目录是从 `瞎搞观影整活- PULSAR-Home.apk`（`dev.pulsar.home`, v0.1.0-arm64）静态逆向还原出的源代码。
+本目录从两批样本静态逆向还原：初版 `瞎搞观影整活- PULSAR-Home.apk`，以及更新批次 `要复制的.7z`（含 `dev.pulsar.home` 新版 + 全新 `dev.pulsar.vr` 追踪器）。两个 module 均已修复 jadx bug 并**编译通过**。
+
+> **v2 更新要点**：Home 官方内置凝视点选（准星停留约 1 秒点击）、手柄控制器模型（mesh/贴图/按钮/摇杆/抓取 JNI）、HUD 命中下沉 native、交互追踪；新增 `dev.pulsar.vr` 追踪器，经本机 UDP `127.0.0.1:28082` 向 Home 推送 6DoF 头/手位姿。PC 串流协议 (`PHPC`/`>Bffi`) 未变。
 
 ## 目录结构
 
 ```
 PULSAR-Home-源码/
 ├── README.md                         本说明
-├── docs/
-│   └── 逆向分析报告.md                完整逆向分析报告（另见 workspace 根目录同名文件）
-├── app/
-│   ├── build.gradle                  逆向重建的近似构建配置
+├── docs/逆向分析报告.md               完整逆向分析报告（含第九章版本更新）
+├── .github/workflows/build-apk.yml    编译 + 时间戳 tag release 工作流（含 VR APK）
+├── pc-tool/                          PC 局域网桌面串流服务端
+├── app/                              ── dev.pulsar.home 0.1.0-arm64（VR 显示端）
 │   └── src/main/
-│       ├── AndroidManifest.xml       应用清单（反编译还原）
-│       ├── java/dev/pulsar/home/     17 个 Java 源文件（jadx 反编译，共约 7351 行）
-│       ├── jniLibs/arm64-v8a/        原始 libpulsar_home.so 二进制
-│       ├── jni/                      native 逆向产物（JNI 头文件 + 符号表 + Ghidra 伪代码）
-│       ├── res/values/public.xml     资源 ID 表
-│       ├── res/xml/*.xml             无障碍服务 / USB 过滤配置
-│       └── assets/sample-mode2.bin   6DoF 相机/设备标定数据（原始二进制）
+│       ├── java/dev/pulsar/home/     19 个 Java 源文件（jadx，约 9900 行）
+│       ├── jniLibs/arm64-v8a/        libpulsar_home.so（新版，46 个 JNI）
+│       ├── jni/                      JNI 头文件(46) + 符号表 + 47 个 Ghidra 伪代码
+│       ├── res/xml/*.xml             无障碍 / USB 过滤配置
+│       └── assets/
+│           ├── arm64-v8a/*.so         内置 8 个华为 6DoF 运行时库（开箱即用）
+│           ├── models/*.pvm,*.jpg    手柄控制器 3D 模型与贴图（新版）
+│           └── sample-mode2.bin      相机/设备标定数据
+└── pulsar-vr/                        ── dev.pulsar.vr 0.9（6DoF 追踪器，全新）
+    └── src/main/
+        ├── java/dev/pulsar/vr/       18 个 Java 类（PoseBridge/KitStream/HandRun/...）
+        ├── jniLibs/arm64-v8a/        9 个 so（libpulsar.so + 华为 SLAM 栈）
+        └── assets/                   HiAI 模型 + 标定数据
 ```
 
-## 反编译成果统计
+## 反编译成果统计（v2）
 
 | 层面 | 工具 | 成果 |
 |------|------|------|
-| Java (classes.dex) | jadx 1.4.7 | 17 个类、7351 行 Java 源码 |
-| Manifest/资源 | jadx AXML 解码 | AndroidManifest.xml、XML 配置、资源 ID 表 |
-| JNI 头文件 | `javac -h` (JDK 21) | 29 个 native 方法声明 + 常量定义 |
-| Native 符号 | `nm`/`c++filt` | 731 个 demangle 后的 C++ 符号 |
-| Native 伪代码 | Ghidra 12.2 headless (JDK 25) | 29/29 个 JNI 函数反编译成功，约 3000 行 C 伪代码 |
+| Java · Home | jadx 1.4.7 | 19 个类、约 9900 行（修复 jadx bug 后编译通过） |
+| Java · VR | jadx 1.4.7 | 18 个类、约 4800 行（修复 jadx bug 后编译通过） |
+| JNI 头文件 | `javac -h` | 46 个 native 方法声明 + 常量（含 CLICK_*/控制器模型） |
+| Native 符号 | `nm`/`c++filt` | 790 个 demangle 后的 C++ 符号 |
+| Native 伪代码 | Ghidra 12.2 headless | 46/46 个 JNI 函数，约 2700 行 C 伪代码 |
+
+## 编译产物
+
+| 模块 | 包名 | 版本 | 产物 |
+|------|------|------|------|
+| app | `dev.pulsar.home` | 0.1.0-arm64 | `PULSAR-Home-debug.apk`（约 11 MB） |
+| pulsar-vr | `dev.pulsar.vr` | 0.9 | `PULSAR-VR-Tracker-debug.apk`（约 23 MB） |
+
+编译命令：`GRADLE_USER_HOME=<cache> ANDROID_HOME=<sdk> JAVA_HOME=<jdk20> ./gradlew assembleDebug`
+（工作流用 JDK 21 + runner 预装 SDK，触发后自动按北京时间时间戳打 tag 并上传 release。）
 
 ## Java 源码清单
 
