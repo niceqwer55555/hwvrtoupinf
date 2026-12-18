@@ -3,6 +3,7 @@ package dev.pulsar.home;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.RectF;
@@ -44,6 +45,9 @@ public final class VrHudOverlay {
     private long dwellStartMs = 0;
     private float dwellProgress = 0.0f;
     private boolean dwellFired = false;
+    private float hoverX = 0.5f;
+    private float hoverY = 0.5f;
+    private boolean hoverValid = false;
     private String toastText = "";
     private long toastExpireMs = 0;
     private long resetConfirmUntilMs = 0;
@@ -282,10 +286,13 @@ public final class VrHudOverlay {
         Code decompiled incorrectly, please refer to instructions dump.
     */
     public synchronized boolean updateHoverAndDraw(boolean z, float f, float f2) {
-        String str;
+        String str = null;
         boolean z2;
         long currentTimeMillis = System.currentTimeMillis();
         Canvas canvas = null;
+        this.hoverX = f;
+        this.hoverY = f2;
+        this.hoverValid = z;
         if (z) {
             float f3 = f * 1600.0f;
             float f4 = f2 * 720.0f;
@@ -296,7 +303,6 @@ public final class VrHudOverlay {
                 }
             }
         }
-        str = null;
         if ((str == null && this.hoveredId != null) || (str != null && !str.equals(this.hoveredId))) {
             this.hoveredId = str;
             this.dwellId = str;
@@ -1146,6 +1152,7 @@ public final class VrHudOverlay {
         for (ButtonItem buttonItem2 : this.buttons) {
             drawButton(canvas, buttonItem2);
         }
+        drawGazeReticle(canvas);
         if (!this.toastText.isEmpty() && j < this.toastExpireMs) {
             RectF rectF3 = new RectF(520.0f, 12.0f, 1080.0f, 62.0f);
             this.pFill.setColor(-300932040);
@@ -1158,6 +1165,38 @@ public final class VrHudOverlay {
             this.pText.setTextAlign(Paint.Align.CENTER);
             canvas.drawText(this.toastText, 800.0f, 45.0f, this.pText);
         }
+    }
+
+    /* 注视准星圆点：中心小圆点 + 按 dwell 进度收缩的圆环，注视按钮时给出明确反馈 */
+    private void drawGazeReticle(Canvas canvas) {
+        if (!this.status.gazeMode || !this.hoverValid) {
+            return;
+        }
+        float cx = this.hoverX * 1600.0f;
+        float cy = this.hoverY * 720.0f;
+        Paint ring = new Paint(1);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(3.5f);
+        ring.setAntiAlias(true);
+        // 外圈：注视目标越高亮
+        boolean onTarget = this.hoveredId != null;
+        ring.setColor(onTarget ? Color.argb(255, 120, 230, 255) : Color.argb(180, 210, 220, 235));
+        canvas.drawCircle(cx, cy, 16.0f, ring);
+        // 进度环：从 -90° 起顺时针，长度 = dwellProgress * 360°
+        if (onTarget && this.dwellProgress > 0.0f) {
+            Paint prog = new Paint(1);
+            prog.setStyle(Paint.Style.STROKE);
+            prog.setStrokeWidth(6.0f);
+            prog.setAntiAlias(true);
+            prog.setColor(Color.argb(255, 255, 200, 60));
+            RectF arc = new RectF(cx - 22.0f, cy - 22.0f, cx + 22.0f, cy + 22.0f);
+            canvas.drawArc(arc, -90.0f, 360.0f * this.dwellProgress, false, prog);
+        }
+        // 中心点
+        Paint dot = new Paint(3);
+        dot.setAntiAlias(true);
+        dot.setColor(onTarget ? Color.argb(255, 255, 210, 80) : Color.argb(220, 235, 240, 250));
+        canvas.drawCircle(cx, cy, 4.5f, dot);
     }
 
     private void drawCollapsedPill(Canvas canvas, ButtonItem buttonItem) {

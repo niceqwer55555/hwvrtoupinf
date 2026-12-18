@@ -1,4 +1,4 @@
-name: 编译并发布 PULSAR Home APK
+name: 编译并发布 PULSAR Home APK + PC 串流工具
 
 # 触发方式：
 # 1. 手动触发（推荐）：在 Actions 页面点 Run workflow
@@ -18,7 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: 检出代码
@@ -29,6 +29,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: 设置 Python 3.11（PC 工具语法校验）
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gradle 依赖缓存（防 Maven 429 限流）
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
       - name: 安装 Android SDK 组件
         # GitHub ubuntu runner 已预装 Android SDK，直接用自带 sdkmanager 补齐组件
@@ -43,8 +53,25 @@ jobs:
       - name: 赋予 gradlew 执行权限
         run: chmod +x ./gradlew
 
-      - name: 编译 Debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: 编译 Debug APK（失败自动重试一次）
+        run: |
+          ./gradlew assembleDebug --no-daemon || {
+            echo "首次编译失败，清理后重试一次..."
+            ./gradlew --stop || true
+            rm -rf ~/.gradle/caches/modules-2/metadata-* 2>/dev/null || true
+            sleep 20
+            ./gradlew assembleDebug --no-daemon --refresh-dependencies
+          }
+
+      - name: 打包 PC 串流工具
+        id: pc
+        run: |
+          python3 -m py_compile pc-tool/pc_desktop_server.py
+          echo "PC 工具语法校验通过"
+          PC_ZIP="PULSAR-PC-Tool-$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S').zip"
+          ( cd pc-tool && zip -q "../$PC_ZIP" pc_desktop_server.py README.md 启动串流.bat start-pc-tool.sh )
+          ls -lh "$PC_ZIP"
+          echo "path=$PC_ZIP" >> "$GITHUB_OUTPUT"
 
       - name: 定位 APK 文件
         id: apk
@@ -67,24 +94,30 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "本次 Tag: $TAG"
 
-      - name: 创建 Tag 并上传 APK 到 Release
+      - name: 创建 Tag 并上传 APK + PC 工具到 Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.tag.outputs.tag }}
           APK: ${{ steps.apk.outputs.path }}
+          PCZIP: ${{ steps.pc.outputs.path }}
         run: |
           cat > release_notes.md <<'EOF'
           ## 自动编译产物
 
           - 由 GitHub Actions 工作流从源码自动编译
           - 内置华为 3.5.0.82 6DoF 运行时库（SHA-256 e0af3662... 校验通过）
+          - VR 注视停留点击：准星对准按钮约 0.85 秒自动触发（已在 HUD 修复反编译 hover bug + 增加准星圆点/进度环）
           - 包名 dev.pulsar.home / arm64-v8a / debug 签名
 
-          > 6DoF 功能需真机（VR 头显 + CV10 手柄）实测。
+          ### 附件
+          - `PULSAR-Home-*.apk` — VR 头显端
+          - `PULSAR-PC-Tool-*.zip` — PC 局域网桌面串流服务端（解压后按 README 运行，VR 端填此电脑 IP:19090）
+
+          > 6DoF 与串流功能需真机（VR 头显 + CV10 手柄 + 局域网 PC）实测。
           EOF
           echo "" >> release_notes.md
           echo "触发方式: ${{ github.event_name }}　提交: ${{ github.sha }}" >> release_notes.md
-          gh release create "$TAG" "$APK" \
+          gh release create "$TAG" "$APK" "$PCZIP" \
             --repo "${{ github.repository }}" \
             --title "PULSAR Home 自动编译 $TAG" \
             --notes-file release_notes.md
