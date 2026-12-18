@@ -28,6 +28,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
+import java.util.function.Supplier;
 /* loaded from: classes.dex */
 public final class DebugLogger {
     private static final long MAX_FILE_BYTES = 8388608;
@@ -36,6 +37,7 @@ public final class DebugLogger {
     private static long bytesWritten;
     private static File currentFile;
     private static File latestFile;
+    private static BufferedWriter latestWriter;
     private static File logDir;
     private static int markerSeq;
     private static BufferedWriter writer;
@@ -48,14 +50,44 @@ public final class DebugLogger {
     });
     private static final int RING_CAPACITY = 240;
     private static final ArrayDeque<String> RING = new ArrayDeque<>((int) RING_CAPACITY);
-    private static final SimpleDateFormat LINE_FMT = new SimpleDateFormat("HH:mm:ss.SSS", Locale.ROOT);
-    private static final SimpleDateFormat FILE_FMT = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT);
+    private static final ThreadLocal<SimpleDateFormat> LINE_FMT = ThreadLocal.withInitial(new Supplier() { // from class: dev.pulsar.home.DebugLogger$$ExternalSyntheticLambda8
+        @Override // java.util.function.Supplier
+        public final Object get() {
+            return DebugLogger.lambda$static$1();
+        }
+    });
+    private static final ThreadLocal<SimpleDateFormat> FILE_FMT = ThreadLocal.withInitial(new Supplier() { // from class: dev.pulsar.home.DebugLogger$$ExternalSyntheticLambda9
+        @Override // java.util.function.Supplier
+        public final Object get() {
+            return DebugLogger.lambda$static$2();
+        }
+    });
 
     /* JADX INFO: Access modifiers changed from: package-private */
     public static /* synthetic */ Thread lambda$static$0(Runnable runnable) {
         Thread thread = new Thread(runnable, "PulsarDebugIO");
         thread.setDaemon(true);
         return thread;
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static /* synthetic */ SimpleDateFormat lambda$static$1() {
+        return new SimpleDateFormat("HH:mm:ss.SSS", Locale.ROOT);
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static /* synthetic */ SimpleDateFormat lambda$static$2() {
+        return new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT);
+    }
+
+    private static String formatNowLine() {
+        SimpleDateFormat simpleDateFormat = LINE_FMT.get();
+        return simpleDateFormat != null ? simpleDateFormat.format(new Date()) : HomePrefs.DEF_CINEMA_URL;
+    }
+
+    private static String formatNowFile() {
+        SimpleDateFormat simpleDateFormat = FILE_FMT.get();
+        return simpleDateFormat != null ? simpleDateFormat.format(new Date()) : HomePrefs.DEF_CINEMA_URL;
     }
 
     private DebugLogger() {
@@ -138,7 +170,7 @@ public final class DebugLogger {
         markerSeq = i;
         StringBuilder append = new StringBuilder().append("\n================ [USER ANOMALY MARKER #").append(i).append("] ================\nNote: ").append((str == null || str.isEmpty()) ? "(user tapped mark)" : "(user tapped mark)").append("\n");
         if (str2 == null) {
-            str2 = "";
+            str2 = HomePrefs.DEF_CINEMA_URL;
         }
         appendInternal("MARKER", append.append(str2).append("\n==================================================================").toString());
         IO.execute(new Runnable() { // from class: dev.pulsar.home.DebugLogger$$ExternalSyntheticLambda1
@@ -153,12 +185,12 @@ public final class DebugLogger {
         Display[] displays;
         Display.Mode[] supportedModes;
         init(context);
-        String format = FILE_FMT.format(new Date());
-        File file = new File(logDir, "snapshot-" + format + ".txt");
+        String formatNowFile = formatNowFile();
+        File file = new File(logDir, "snapshot-" + formatNowFile + ".txt");
         File file2 = new File(logDir, "latest_snapshot.txt");
         StringBuilder sb = new StringBuilder(16384);
         sb.append("=== PULSAR-Home Diagnostic Snapshot ===\n");
-        sb.append("Time: ").append(format).append('\n');
+        sb.append("Time: ").append(formatNowFile).append('\n');
         sb.append("Device: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" (").append(Build.DEVICE).append(")\n");
         sb.append("Android: ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n");
         sb.append("ABIs: ").append(Arrays.toString(Build.SUPPORTED_ABIS)).append('\n');
@@ -212,7 +244,7 @@ public final class DebugLogger {
         }
         sb.append("\n--- App Logcat Tail (last 350 lines) ---\n");
         try {
-            Process start = new ProcessBuilder("logcat", "-d", "-t", "350", "-v", "time", "PulsarHome:V", "PulsarHostSvc:V", "PulsarUsb:V", "PulsarPoseClient:V", "PulsarCinema:V", "PulsarPcDesk:V", "PulsarAcc:V", "PulsarDebug:V", "Pulsar:V", "AndroidRuntime:E", "*:S").redirectErrorStream(true).start();
+            Process start = new ProcessBuilder("logcat", "-d", "-t", "350", "-v", "time", "PulsarHome:V", "PulsarHostSvc:V", "PulsarHomeUSB:V", "PulsarUsb:V", "PulsarPoseClient:V", "PulsarCinema:V", "PulsarPcDesk:V", "PulsarAcc:V", "PulsarDebug:V", "Pulsar:V", "AndroidRuntime:E", "*:S").redirectErrorStream(true).start();
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(start.getInputStream(), StandardCharsets.UTF_8));
             while (true) {
                 String readLine = bufferedReader.readLine();
@@ -289,13 +321,13 @@ public final class DebugLogger {
         IO.execute(new Runnable() { // from class: dev.pulsar.home.DebugLogger$$ExternalSyntheticLambda0
             @Override // java.lang.Runnable
             public final void run() {
-                DebugLogger.lambda$clearLogs$2(context);
+                DebugLogger.lambda$clearLogs$4(context);
             }
         });
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$clearLogs$2(Context context) {
+    public static /* synthetic */ void lambda$clearLogs$4(Context context) {
         closeWriter();
         File[] listFiles = logDir.listFiles();
         if (listFiles != null) {
@@ -311,7 +343,7 @@ public final class DebugLogger {
     }
 
     private static void appendInternal(String str, String str2) {
-        final String str3 = LINE_FMT.format(new Date()) + " [" + str + "] " + str2;
+        final String str3 = formatNowLine() + " [" + str + "] " + str2;
         Log.d(TAG, str3);
         synchronized (RING) {
             if (RING.size() >= RING_CAPACITY) {
@@ -334,16 +366,20 @@ public final class DebugLogger {
             return;
         }
         pruneOldFiles();
-        String format = FILE_FMT.format(new Date());
-        currentFile = new File(logDir, "session-" + format + ".log");
+        String formatNowFile = formatNowFile();
+        currentFile = new File(logDir, "session-" + formatNowFile + ".log");
         bytesWritten = 0L;
         try {
             writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(currentFile, true), StandardCharsets.UTF_8));
-            String str2 = "=== PULSAR-Home Debug Session " + format + " ===\nDevice: " + Build.MANUFACTURER + " " + Build.MODEL + " / Android " + Build.VERSION.RELEASE + "\nADB pull path: " + logDir.getAbsolutePath() + "\n" + (str != null ? str + "\n" : "") + "=================================================\n";
+            String str2 = "=== PULSAR-Home Debug Session " + formatNowFile + " ===\nDevice: " + Build.MANUFACTURER + " " + Build.MODEL + " / Android " + Build.VERSION.RELEASE + "\nADB pull path: " + logDir.getAbsolutePath() + "\n" + (str != null ? str + "\n" : HomePrefs.DEF_CINEMA_URL) + "=================================================\n";
             writer.write(str2);
             writer.flush();
             bytesWritten += str2.length();
-            writeStringFile(latestFile, str2);
+            if (latestFile != null) {
+                latestWriter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(latestFile, false), StandardCharsets.UTF_8));
+                latestWriter.write(str2);
+                latestWriter.flush();
+            }
         } catch (Throwable th) {
             Log.e(TAG, "openNewSessionFile failed", th);
         }
@@ -368,15 +404,12 @@ public final class DebugLogger {
             writer.write(10);
             writer.flush();
             bytesWritten += str.length() + 1;
-            if (latestFile != null) {
-                try {
-                    FileOutputStream fileOutputStream = new FileOutputStream(latestFile, true);
-                    fileOutputStream.write((str + "\n").getBytes(StandardCharsets.UTF_8));
-                    fileOutputStream.close();
-                } catch (Throwable th2) {
-                }
+            if (latestWriter != null) {
+                latestWriter.write(str);
+                latestWriter.write(10);
+                latestWriter.flush();
             }
-        } catch (Throwable th3) {
+        } catch (Throwable th2) {
         }
     }
 
@@ -387,6 +420,12 @@ public final class DebugLogger {
                 writer.flush();
             }
         } catch (Throwable th) {
+        }
+        try {
+            if (latestWriter != null) {
+                latestWriter.flush();
+            }
+        } catch (Throwable th2) {
         }
     }
 
@@ -399,6 +438,14 @@ public final class DebugLogger {
             } catch (Throwable th) {
             }
             writer = null;
+        }
+        if (latestWriter != null) {
+            try {
+                latestWriter.flush();
+                latestWriter.close();
+            } catch (Throwable th2) {
+            }
+            latestWriter = null;
         }
     }
 
@@ -416,7 +463,7 @@ public final class DebugLogger {
         if (logDir == null || (listFiles = logDir.listFiles(new FilenameFilter() { // from class: dev.pulsar.home.DebugLogger$$ExternalSyntheticLambda3
             @Override // java.io.FilenameFilter
             public final boolean accept(File file, String str) {
-                return DebugLogger.lambda$pruneOldFiles$4(file, str);
+                return DebugLogger.lambda$pruneOldFiles$6(file, str);
             }
         })) == null || listFiles.length <= 6) {
             return;
@@ -428,7 +475,7 @@ public final class DebugLogger {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ boolean lambda$pruneOldFiles$4(File file, String str) {
+    public static /* synthetic */ boolean lambda$pruneOldFiles$6(File file, String str) {
         return str.startsWith("session-") || str.startsWith("snapshot-");
     }
 }

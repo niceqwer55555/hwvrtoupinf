@@ -5,7 +5,7 @@
 // ============================================================
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_configureWindow  @ 0x001396c4 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_configureWindow  @ 0x00144df4 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_configureWindow
                (undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
@@ -18,19 +18,19 @@ void Java_dev_pulsar_home_VrEngineNative_configureWindow
   
   lVar1 = ph::gEngine;
   if ((param_9 < 5) && (ph::gEngine != 0)) {
-    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-    lVar2 = ph::gEngine + (ulong)param_9 * 0x5c;
-    *(undefined4 *)(lVar2 + 0x2a80) = param_1;
-    *(bool *)(lVar2 + 0x2a78) = param_10 == '\x01';
-    *(undefined4 *)(lVar2 + 0x2a84) = param_2;
-    *(undefined4 *)(lVar2 + 0x2a88) = param_3;
-    *(undefined4 *)(lVar2 + 0x2a8c) = param_4;
-    *(undefined4 *)(lVar2 + 0x2a90) = param_5;
-    *(undefined4 *)(lVar2 + 0x2a94) = param_6;
-    *(undefined4 *)(lVar2 + 0x2ab0) = param_11;
-    *(bool *)(lVar2 + 0x2ab4) = param_12 == '\x01';
-    *(bool *)(lVar2 + 0x2a98) = param_13 == '\x01';
-    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+    lVar2 = ph::gEngine + (ulong)param_9 * 0x78;
+    *(undefined4 *)(lVar2 + 0x2f48) = param_1;
+    *(bool *)(lVar2 + 0x2f38) = param_10 == '\x01';
+    *(undefined4 *)(lVar2 + 0x2f4c) = param_2;
+    *(undefined4 *)(lVar2 + 0x2f50) = param_3;
+    *(undefined4 *)(lVar2 + 0x2f54) = param_4;
+    *(undefined4 *)(lVar2 + 0x2f58) = param_5;
+    *(undefined4 *)(lVar2 + 0x2f5c) = param_6;
+    *(undefined4 *)(lVar2 + 0x2f88) = param_11;
+    *(bool *)(lVar2 + 0x2f8c) = param_12 == '\x01';
+    *(bool *)(lVar2 + 0x2f60) = param_13 == '\x01';
+    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
     return;
   }
   return;
@@ -38,7 +38,40 @@ void Java_dev_pulsar_home_VrEngineNative_configureWindow
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_create  @ 0x001394d0 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_consumeRenderStats  @ 0x00146330 ===== */
+
+undefined8 Java_dev_pulsar_home_VrEngineNative_consumeRenderStats(long *param_1)
+
+{
+  long lVar1;
+  undefined8 uVar2;
+  int local_60 [12];
+  
+  lVar1 = ph::gEngine;
+  local_60[8] = 0;
+  local_60[9] = 0;
+  local_60[2] = 0;
+  local_60[3] = 0;
+  local_60[0] = 0;
+  local_60[1] = 0;
+  local_60[6] = 0;
+  local_60[7] = 0;
+  local_60[4] = 0;
+  local_60[5] = 0;
+  if (ph::gEngine != 0) {
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+                    /* try { // try from 00146374 to 0014637f has its CatchHandler @ 001463d8 */
+    ph::RenderTimingStats::consume((RenderTimingStats *)(ph::gEngine + 0x33c8),local_60);
+    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
+  }
+  uVar2 = (**(code **)(*param_1 + 0x598))(param_1,10);
+  (**(code **)(*param_1 + 0x698))(param_1,uVar2,0,10,local_60);
+  return uVar2;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_create  @ 0x00144c00 ===== */
 
 VrEngine * Java_dev_pulsar_home_VrEngineNative_create(void)
 
@@ -47,8 +80,8 @@ VrEngine * Java_dev_pulsar_home_VrEngineNative_create(void)
   
   this = ph::gEngine;
   if (ph::gEngine == (VrEngine *)0x0) {
-    this = operator_new(0x2e70);
-                    /* try { // try from 001394f0 to 001394f7 has its CatchHandler @ 0013950c */
+    this = operator_new(0x3ec8);
+                    /* try { // try from 00144c20 to 00144c27 has its CatchHandler @ 00144c3c */
     ph::VrEngine::VrEngine(this);
   }
   ph::gEngine = this;
@@ -57,7 +90,204 @@ VrEngine * Java_dev_pulsar_home_VrEngineNative_create(void)
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_feedCv10Hid  @ 0x0013a144 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_drainInteractionTraces  @ 0x00145c60 ===== */
+
+undefined8 Java_dev_pulsar_home_VrEngineNative_drainInteractionTraces(long *param_1)
+
+{
+  undefined8 uVar1;
+  undefined8 uVar2;
+  basic_string *pbVar3;
+  long lVar4;
+  ulong uVar5;
+  byte *pbVar6;
+  basic_string *pbVar7;
+  basic_string *pbVar8;
+  long lVar9;
+  long lVar10;
+  undefined8 uVar11;
+  basic_string *local_78;
+  basic_string *local_70;
+  basic_string *local_68;
+  
+  uVar1 = (**(code **)(*param_1 + 0x30))(param_1,"java/lang/String");
+  lVar9 = ph::gEngine;
+  if (ph::gEngine == 0) {
+                    /* WARNING: Could not recover jumptable at 0x00145edc. Too many branches */
+                    /* WARNING: Treating indirect jump as call */
+    uVar1 = (**(code **)(*param_1 + 0x560))(param_1,0,uVar1,0);
+    return uVar1;
+  }
+  local_78 = (basic_string *)0x0;
+  local_70 = (basic_string *)0x0;
+  local_68 = (basic_string *)0x0;
+                    /* try { // try from 00145cb4 to 00145cbb has its CatchHandler @ 00145f50 */
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  if (*(ulong *)(ph::gEngine + 0x3e88) != 0) {
+                    /* try { // try from 00145cc8 to 00145ccf has its CatchHandler @ 00145f48 */
+    std::__ndk1::
+    vector<std::__ndk1::basic_string<char,std::__ndk1::char_traits<char>,std::__ndk1::allocator<char>>,std::__ndk1::allocator<std::__ndk1::basic_string<char,std::__ndk1::char_traits<char>,std::__ndk1::allocator<char>>>>
+    ::reserve((vector<std::__ndk1::basic_string<char,std::__ndk1::char_traits<char>,std::__ndk1::allocator<char>>,std::__ndk1::allocator<std::__ndk1::basic_string<char,std::__ndk1::char_traits<char>,std::__ndk1::allocator<char>>>>
+               *)&local_78,*(ulong *)(ph::gEngine + 0x3e88));
+    lVar4 = *(long *)(ph::gEngine + 0x3e88);
+    lVar10 = ph::gEngine;
+    while (ph::gEngine = lVar10, lVar4 != 0) {
+      pbVar3 = (basic_string *)
+               (*(long *)(*(long *)(lVar10 + 0x3e68) + (*(ulong *)(lVar10 + 16000) / 0xaa) * 8) +
+               (*(ulong *)(lVar10 + 16000) % 0xaa) * 0x18);
+      if (local_70 < local_68) {
+        uVar11 = *(undefined8 *)(pbVar3 + 8);
+        uVar2 = *(undefined8 *)pbVar3;
+        pbVar7 = local_70 + 0x18;
+        *(undefined8 *)(local_70 + 0x10) = *(undefined8 *)(pbVar3 + 0x10);
+        *(undefined8 *)(local_70 + 8) = uVar11;
+        *(undefined8 *)local_70 = uVar2;
+        *(undefined8 *)(pbVar3 + 8) = 0;
+        *(undefined8 *)(pbVar3 + 0x10) = 0;
+        *(undefined8 *)pbVar3 = 0;
+      }
+      else {
+                    /* try { // try from 00145d48 to 00145d4f has its CatchHandler @ 00145f54 */
+        pbVar7 = std::__ndk1::
+                 vector<std::__ndk1::basic_string<char,std::__ndk1::char_traits<char>,std::__ndk1::allocator<char>>,std::__ndk1::allocator<std::__ndk1::basic_string<char,std::__ndk1::char_traits<char>,std::__ndk1::allocator<char>>>>
+                 ::
+                 __push_back_slow_path<std::__ndk1::basic_string<char,std::__ndk1::char_traits<char>,std::__ndk1::allocator<char>>>
+                           ((vector<std::__ndk1::basic_string<char,std::__ndk1::char_traits<char>,std::__ndk1::allocator<char>>,std::__ndk1::allocator<std::__ndk1::basic_string<char,std::__ndk1::char_traits<char>,std::__ndk1::allocator<char>>>>
+                             *)&local_78,pbVar3);
+        lVar10 = ph::gEngine;
+      }
+      uVar5 = *(ulong *)(lVar10 + 16000);
+      pbVar6 = (byte *)(*(long *)(*(long *)(lVar10 + 0x3e68) + (uVar5 / 0xaa) * 8) +
+                       (uVar5 % 0xaa) * 0x18);
+      local_70 = pbVar7;
+      if ((*pbVar6 & 1) != 0) {
+        operator_delete(*(void **)(pbVar6 + 0x10));
+        uVar5 = *(ulong *)(lVar10 + 16000);
+      }
+      *(ulong *)(lVar10 + 16000) = uVar5 + 1;
+      *(long *)(lVar10 + 0x3e88) = *(long *)(lVar10 + 0x3e88) + -1;
+      if (0x153 < uVar5 + 1) {
+        operator_delete((void *)**(undefined8 **)(lVar10 + 0x3e68));
+        *(long *)(lVar10 + 0x3e68) = *(long *)(lVar10 + 0x3e68) + 8;
+        *(long *)(lVar10 + 16000) = *(long *)(lVar10 + 16000) + -0xaa;
+      }
+      lVar10 = ph::gEngine;
+      lVar4 = *(long *)(ph::gEngine + 0x3e88);
+    }
+  }
+  std::__ndk1::mutex::unlock((mutex *)(lVar9 + 0x2f10));
+                    /* try { // try from 00145df8 to 00145e07 has its CatchHandler @ 00145f4c */
+  uVar1 = (**(code **)(*param_1 + 0x560))
+                    (param_1,(int)((ulong)((long)local_70 - (long)local_78) >> 3) * -0x55555555,
+                     uVar1,0);
+  pbVar3 = local_70;
+  if (local_70 != local_78) {
+    lVar9 = 0;
+    uVar5 = 0;
+    do {
+      pbVar3 = local_78 + lVar9;
+      pbVar7 = *(basic_string **)(pbVar3 + 0x10);
+      if (((byte)*pbVar3 & 1) == 0) {
+        pbVar7 = pbVar3 + 1;
+      }
+                    /* try { // try from 00145e44 to 00145e7f has its CatchHandler @ 00145f64 */
+      uVar2 = (**(code **)(*param_1 + 0x538))(param_1,pbVar7);
+      (**(code **)(*param_1 + 0x570))(param_1,uVar1,uVar5 & 0xffffffff,uVar2);
+      (**(code **)(*param_1 + 0xb8))(param_1,uVar2);
+      uVar5 = uVar5 + 1;
+      lVar9 = lVar9 + 0x18;
+      pbVar3 = local_78;
+    } while (uVar5 < (ulong)(((long)local_70 - (long)local_78 >> 3) * -0x5555555555555555));
+  }
+  if (pbVar3 != (basic_string *)0x0) {
+    pbVar7 = local_70;
+    if (local_70 != pbVar3) {
+      do {
+        pbVar8 = pbVar7 + -0x18;
+        if (((byte)*pbVar8 & 1) != 0) {
+          operator_delete(*(void **)(pbVar7 + -8));
+        }
+        pbVar7 = pbVar8;
+      } while (pbVar8 != pbVar3);
+      pbVar7 = local_78;
+    }
+    local_70 = pbVar3;
+    operator_delete(pbVar7);
+  }
+  return uVar1;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_endExternalSession  @ 0x00145884 ===== */
+
+void Java_dev_pulsar_home_VrEngineNative_endExternalSession(void)
+
+{
+  undefined1 *puVar1;
+  int iVar2;
+  uint uVar3;
+  long lVar4;
+  long lVar5;
+  long lVar6;
+  
+  lVar4 = ph::gEngine;
+  if (ph::gEngine == 0) {
+    return;
+  }
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  lVar5 = ph::gEngine;
+  puVar1 = (undefined1 *)(ph::gEngine + 0x3310);
+  iVar2 = *(int *)(ph::gEngine + 0x332c);
+  uVar3 = *(uint *)(ph::gEngine + 0x3c04);
+  *(undefined8 *)(ph::gEngine + 0x3320) = 0;
+  *(undefined8 *)(lVar5 + 0x3318) = 0;
+  *(int *)(lVar5 + 0x332c) = iVar2 + 1;
+  *(undefined4 *)(lVar5 + 0x3328) = 0;
+  *puVar1 = 0;
+  *(undefined1 *)(lVar5 + 0x3368) = 0;
+  *(undefined8 *)(lVar5 + 0x3370) = 0;
+  *(undefined1 *)(lVar5 + 0x3398) = 0;
+  *(undefined8 *)(lVar5 + 0x33a0) = 0;
+  if (uVar3 < 5) {
+    lVar6 = lVar5 + (ulong)uVar3 * 0x78;
+    *(undefined2 *)(lVar6 + 0x2fa1) = 0;
+    *(undefined4 *)(lVar6 + 0x2fa4) = 0xffffffff;
+  }
+  *(undefined2 *)(lVar5 + 0x3c08) = 0;
+  *(undefined4 *)(lVar5 + 0x3c4f) = 0;
+  *(undefined1 *)(lVar5 + 0x3c0a) = 0;
+  *(undefined4 *)(lVar5 + 0x3c0c) = 0xffffffff;
+  *(undefined8 *)(lVar5 + 0x3c00) = 0xffffffffffffffff;
+  *(undefined4 *)(lVar5 + 0x3c3c) = 0xffffffff;
+  *(undefined4 *)(lVar5 + 0x3c54) = 0xffffffff;
+  *(undefined4 *)(lVar5 + 0x3c68) = 0xffffffff;
+  *(undefined8 *)(lVar5 + 0x3c40) = 0x3f0000003f000000;
+  *(undefined8 *)(lVar5 + 0x3c58) = 0x3f0000003f000000;
+  *(undefined2 *)(lVar5 + 0x3c38) = 0;
+  *(undefined8 *)(lVar5 + 0x3c74) = 0;
+  *(undefined8 *)(lVar5 + 0x3c6c) = 0x3f0000003f000000;
+  *(undefined8 *)(lVar5 + 0x3c8c) = 0;
+  *(undefined8 *)(lVar5 + 0x3c84) = 0x3f0000003f000000;
+  *(undefined8 *)(lVar5 + 0x3c7c) = 0xffffffff00000000;
+  *(undefined1 *)(lVar5 + 0x3c3a) = 0;
+  *(undefined8 *)(lVar5 + 0x3c48) = 0;
+  *(undefined8 *)(lVar5 + 0x3c60) = 0;
+  *(undefined4 *)(lVar5 + 0x3c94) = 0;
+  *(undefined2 *)(lVar5 + 0x3d00) = 0;
+  *(undefined8 *)(lVar5 + 0x3e94) = 0;
+  *(undefined1 *)(lVar5 + 0x3d18) = 0;
+  *(undefined4 *)(lVar5 + 0x330c) = 0;
+  *(undefined1 *)(lVar5 + 0x32f8) = 0;
+  *(undefined8 *)(lVar5 + 0x3cc8) = 0;
+  *(undefined8 *)(lVar5 + 0x3cc0) = 0;
+  std::__ndk1::mutex::unlock((mutex *)(lVar4 + 0x2f10));
+  return;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_feedCv10Hid  @ 0x00146510 ===== */
 
 uint Java_dev_pulsar_home_VrEngineNative_feedCv10Hid
                (long *param_1,undefined8 param_2,long param_3,int param_4)
@@ -585,7 +815,7 @@ uint Java_dev_pulsar_home_VrEngineNative_feedCv10Hid
       local_230[0x1f6] = '\0';
       local_230[0x1f7] = '\0';
       (**(code **)(*param_1 + 0x640))(param_1,param_3,0,param_4,local_230);
-      uVar1 = ph::ImuFusion::feedCv10Hid60((ImuFusion *)(ph::gEngine + 0xc0),local_230,param_4);
+      uVar1 = ph::ImuFusion::feedCv10Hid60((ImuFusion *)(ph::gEngine + 0x580),local_230,param_4);
       uVar1 = uVar1 & 1;
     }
   }
@@ -594,7 +824,7 @@ uint Java_dev_pulsar_home_VrEngineNative_feedCv10Hid
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_feedExternalHand6Dof  @ 0x00139edc ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_feedExternalHand6Dof  @ 0x001461d8 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_feedExternalHand6Dof
                (float param_1,float param_2,float param_3,float param_4,undefined4 param_5,
@@ -604,100 +834,121 @@ void Java_dev_pulsar_home_VrEngineNative_feedExternalHand6Dof
 {
   long lVar1;
   long lVar2;
-  float fVar3;
-  undefined8 uVar4;
-  undefined8 uVar5;
+  __time_t _Var3;
+  long lVar4;
+  long lVar5;
+  float fVar6;
+  undefined8 uVar7;
+  undefined8 uVar8;
+  timespec local_70;
   
-  lVar1 = ph::gEngine;
-  if ((1 < param_10) || (ph::gEngine == 0)) {
-    return;
-  }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-  lVar2 = ph::gEngine;
-  *(bool *)(ph::gEngine + (ulong)param_10 * 0x24 + 0x2e00) = param_11 == '\x01';
-  if (param_11 == '\x01') {
-    fVar3 = SQRT(param_2 * param_2 + param_1 * param_1 + param_3 * param_3 + param_4 * param_4);
-    if (1e-07 <= fVar3) {
-      fVar3 = 1.0 / fVar3;
-      uVar4 = CONCAT44(param_2 * fVar3,param_1 * fVar3);
-      uVar5 = CONCAT44(param_4 * fVar3,param_3 * fVar3);
+  if ((param_10 < 2) && (ph::gEngine != 0)) {
+    local_70.tv_sec = 0;
+    local_70.tv_nsec = 0;
+    clock_gettime(1,&local_70);
+    lVar5 = local_70.tv_nsec;
+    _Var3 = local_70.tv_sec;
+    lVar1 = ph::gEngine;
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+    lVar2 = ph::gEngine;
+    lVar4 = 0;
+    *(bool *)(ph::gEngine + (ulong)param_10 * 0x30 + 0x3368) = param_11 == '\x01';
+    if (param_11 == '\x01') {
+      lVar4 = lVar5 + _Var3 * 1000000000;
+      fVar6 = SQRT(param_2 * param_2 + param_1 * param_1 + param_3 * param_3 + param_4 * param_4);
+      if (1e-07 <= fVar6) {
+        fVar6 = 1.0 / fVar6;
+        uVar7 = CONCAT44(param_2 * fVar6,param_1 * fVar6);
+        uVar8 = CONCAT44(param_4 * fVar6,param_3 * fVar6);
+      }
+      else {
+        uVar8 = 0x3f80000000000000;
+        uVar7 = 0;
+      }
+      lVar5 = lVar2 + (ulong)param_10 * 0x30;
+      *(undefined8 *)(lVar5 + 0x3380) = uVar8;
+      *(undefined8 *)(lVar5 + 0x3378) = uVar7;
+      *(undefined4 *)(lVar5 + 0x3388) = param_5;
+      *(undefined4 *)(lVar5 + 0x338c) = param_6;
+      *(undefined4 *)(lVar5 + 0x3390) = param_7;
     }
-    else {
-      uVar5 = 0x3f80000000000000;
-      uVar4 = 0;
-    }
-    lVar2 = lVar2 + (ulong)param_10 * 0x24;
-    *(undefined8 *)(lVar2 + 0x2e10) = uVar5;
-    *(undefined8 *)(lVar2 + 0x2e08) = uVar4;
-    *(undefined4 *)(lVar2 + 0x2e18) = param_5;
-    *(undefined4 *)(lVar2 + 0x2e1c) = param_6;
-    *(undefined4 *)(lVar2 + 0x2e20) = param_7;
-    *(undefined4 *)(lVar2 + 0x2e04) = 0;
+    *(long *)(lVar2 + (ulong)param_10 * 0x30 + 0x3370) = lVar4;
+    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   }
-  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_feedExternalHead6Dof  @ 0x00139d90 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_feedExternalHead6Dof  @ 0x0014604c ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_feedExternalHead6Dof
                (float param_1,float param_2,float param_3,float param_4,undefined4 param_5,
-               undefined4 param_6,undefined4 param_7)
+               undefined4 param_6,undefined4 param_7,undefined8 param_8,undefined8 param_9,
+               undefined8 param_10)
 
 {
   char cVar1;
   long lVar2;
   long lVar3;
-  float fVar4;
+  __time_t _Var4;
+  long lVar5;
+  float fVar6;
+  timespec local_90;
   
-  lVar2 = ph::gEngine;
-  if (ph::gEngine == 0) {
-    return;
+  if (ph::gEngine != 0) {
+    local_90.tv_sec = 0;
+    local_90.tv_nsec = 0;
+    clock_gettime(1,&local_90);
+    lVar5 = local_90.tv_nsec;
+    _Var4 = local_90.tv_sec;
+    lVar2 = ph::gEngine;
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+    lVar3 = ph::gEngine;
+    fVar6 = SQRT(param_2 * param_2 + param_1 * param_1 + param_3 * param_3 + param_4 * param_4);
+    if (1e-07 <= fVar6) {
+      fVar6 = 1.0 / fVar6;
+      param_1 = fVar6 * param_1;
+      param_2 = fVar6 * param_2;
+      param_3 = fVar6 * param_3;
+      fVar6 = fVar6 * param_4;
+    }
+    else {
+      param_1 = 0.0;
+      param_2 = 0.0;
+      param_3 = 0.0;
+      fVar6 = 1.0;
+    }
+    cVar1 = *(char *)(ph::gEngine + 0x3310);
+    *(float *)(ph::gEngine + 0x3330) = param_1;
+    *(float *)(lVar3 + 0x3334) = param_2;
+    *(float *)(lVar3 + 0x3338) = param_3;
+    *(float *)(lVar3 + 0x333c) = fVar6;
+    if (cVar1 == '\0') {
+      *(undefined1 *)(lVar3 + 0x3310) = 1;
+      *(float *)(lVar3 + 0x3358) = fVar6;
+      *(undefined4 *)(lVar3 + 0x335c) = param_5;
+      *(float *)(lVar3 + 0x334c) = -param_1;
+      *(float *)(lVar3 + 0x3350) = -param_2;
+      *(float *)(lVar3 + 0x3354) = -param_3;
+      *(undefined4 *)(lVar3 + 0x3360) = param_6;
+      *(undefined4 *)(lVar3 + 0x3364) = param_7;
+      *(int *)(lVar3 + 0x332c) = *(int *)(lVar3 + 0x332c) + 1;
+    }
+    *(undefined4 *)(lVar3 + 0x3340) = param_5;
+    *(undefined4 *)(lVar3 + 0x3344) = param_6;
+    *(undefined4 *)(lVar3 + 0x3348) = param_7;
+    *(undefined8 *)(lVar3 + 0x3320) = param_10;
+    *(long *)(lVar3 + 0x3318) = lVar5 + _Var4 * 1000000000;
+    *(int *)(lVar3 + 0x3328) = *(int *)(lVar3 + 0x3328) + 1;
+    std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x2f10));
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-  lVar3 = ph::gEngine;
-  fVar4 = SQRT(param_2 * param_2 + param_1 * param_1 + param_3 * param_3 + param_4 * param_4);
-  if (1e-07 <= fVar4) {
-    fVar4 = 1.0 / fVar4;
-    param_1 = fVar4 * param_1;
-    param_2 = fVar4 * param_2;
-    param_3 = fVar4 * param_3;
-    fVar4 = fVar4 * param_4;
-  }
-  else {
-    param_1 = 0.0;
-    param_2 = 0.0;
-    param_3 = 0.0;
-    fVar4 = 1.0;
-  }
-  cVar1 = *(char *)(ph::gEngine + 0x2dc0);
-  *(float *)(ph::gEngine + 0x2dc8) = param_1;
-  *(float *)(lVar3 + 0x2dcc) = param_2;
-  *(float *)(lVar3 + 0x2dd0) = param_3;
-  *(float *)(lVar3 + 0x2dd4) = fVar4;
-  if (cVar1 == '\0') {
-    *(float *)(lVar3 + 0x2df0) = fVar4;
-    *(undefined4 *)(lVar3 + 0x2df4) = param_5;
-    *(undefined4 *)(lVar3 + 0x2df8) = param_6;
-    *(undefined4 *)(lVar3 + 0x2dfc) = param_7;
-    *(float *)(lVar3 + 0x2de4) = -param_1;
-    *(float *)(lVar3 + 0x2de8) = -param_2;
-    *(float *)(lVar3 + 0x2dec) = -param_3;
-    *(undefined1 *)(lVar3 + 0x2dc0) = 1;
-  }
-  *(undefined4 *)(lVar3 + 0x2dd8) = param_5;
-  *(undefined4 *)(lVar3 + 0x2ddc) = param_6;
-  *(undefined4 *)(lVar3 + 0x2de0) = param_7;
-  *(undefined4 *)(lVar3 + 0x2dc4) = 0;
-  std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x2a50));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_feedImu  @ 0x0013a0fc ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_feedImu  @ 0x001464c8 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_feedImu
                (undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
@@ -720,14 +971,155 @@ void Java_dev_pulsar_home_VrEngineNative_feedImu
     uStack_18 = param_2;
     local_14 = param_3;
     ph::ImuFusion::update
-              ((ImuFusion *)(ph::gEngine + 0xc0),param_9,(Vec3 *)&local_1c,(Vec3 *)&local_28);
+              ((ImuFusion *)(ph::gEngine + 0x580),param_9,(Vec3 *)&local_1c,(Vec3 *)&local_28);
   }
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_getHoveredHit  @ 0x0013a498 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_getControllerModelStatus  @ 0x001471bc ===== */
+
+undefined8 Java_dev_pulsar_home_VrEngineNative_getControllerModelStatus(long *param_1)
+
+{
+  undefined *puVar1;
+  undefined *puVar2;
+  undefined *puVar3;
+  undefined *puVar4;
+  undefined *puVar5;
+  long lVar6;
+  undefined8 uVar7;
+  ulong uVar8;
+  ulong uVar9;
+  uint uVar10;
+  int *piVar11;
+  int *piVar12;
+  undefined *puVar13;
+  uint uVar14;
+  int *piVar15;
+  int *piVar16;
+  int *piVar17;
+  undefined *puVar18;
+  char acStack_240 [512];
+  
+  lVar6 = ph::gEngine;
+  if (ph::gEngine == 0) {
+                    /* WARNING: Could not recover jumptable at 0x00147254. Too many branches */
+                    /* WARNING: Treating indirect jump as call */
+    uVar7 = (**(code **)(*param_1 + 0x538))(param_1,&UNK_0012140a);
+    return uVar7;
+  }
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  piVar12 = *(int **)(ph::gEngine + 0x200);
+  piVar11 = *(int **)(ph::gEngine + 0x208);
+  if (piVar12 == piVar11) {
+    piVar16 = (int *)0x0;
+  }
+  else {
+    piVar16 = piVar12;
+    do {
+      if ((*piVar16 == 1) && (piVar16[2] != 0)) goto LAB_00147278;
+      piVar16 = piVar16 + 0xc;
+    } while (piVar16 != piVar11);
+    piVar16 = (int *)0x0;
+LAB_00147278:
+    do {
+      if ((*piVar12 == 2) && (piVar12[2] != 0)) goto LAB_0014728c;
+      piVar12 = piVar12 + 0xc;
+    } while (piVar12 != piVar11);
+  }
+  piVar12 = (int *)0x0;
+LAB_0014728c:
+  piVar11 = *(int **)(ph::gEngine + 0x2e0);
+  piVar17 = *(int **)(ph::gEngine + 0x2e8);
+  if (piVar11 == piVar17) {
+    piVar15 = (int *)0x0;
+  }
+  else {
+    piVar15 = piVar11;
+    do {
+      if ((*piVar15 == 1) && (piVar15[2] != 0)) goto LAB_001472e8;
+      piVar15 = piVar15 + 0xc;
+    } while (piVar15 != piVar17);
+    piVar15 = (int *)0x0;
+LAB_001472e8:
+    do {
+      if ((*piVar11 == 2) && (piVar11[2] != 0)) goto LAB_001472fc;
+      piVar11 = piVar11 + 0xc;
+    } while (piVar11 != piVar17);
+  }
+  piVar11 = (int *)0x0;
+LAB_001472fc:
+  puVar1 = &UNK_0012a4ba;
+  if (*(char *)(ph::gEngine + 0x1d8) != '\0') {
+    puVar1 = &DAT_001200ac;
+  }
+  if (piVar16 == (int *)0x0) {
+    uVar8 = 0;
+  }
+  else {
+    uVar8 = (ulong)(uint)piVar16[2] / 3;
+  }
+  if (piVar12 == (int *)0x0) {
+    uVar9 = 0;
+  }
+  else {
+    uVar9 = (ulong)(uint)piVar12[2] / 3;
+  }
+  puVar13 = &DAT_001200ac;
+  if ((*(char *)(ph::gEngine + 0x43c) == '\0') &&
+     (puVar13 = &UNK_00129e17, *(long *)(ph::gEngine + 0x3f0) != *(long *)(ph::gEngine + 0x3f8))) {
+    puVar13 = &DAT_0011e45c;
+  }
+  puVar2 = &UNK_0012a4ba;
+  if (*(char *)(ph::gEngine + 0x2b8) != '\0') {
+    puVar2 = &DAT_001200ac;
+  }
+  uVar14 = 0;
+  if (piVar15 != (int *)0x0) {
+    uVar14 = (uint)piVar15[2] / 3;
+  }
+  uVar10 = 0;
+  if (piVar11 != (int *)0x0) {
+    uVar10 = (uint)piVar11[2] / 3;
+  }
+  if (*(char *)(ph::gEngine + 0x43d) == '\0') {
+    puVar18 = &UNK_00129e17;
+    if (*(long *)(ph::gEngine + 0x408) != *(long *)(ph::gEngine + 0x410)) {
+      puVar18 = &DAT_0011e45c;
+    }
+  }
+  else {
+    puVar18 = &DAT_001200ac;
+  }
+  puVar3 = &DAT_0012122c;
+  if (*(char *)(ph::gEngine + 0x440) != '\0') {
+    puVar3 = &DAT_00120d0f;
+  }
+  puVar4 = &DAT_0012122c;
+  if (*(char *)(ph::gEngine + 0x480) != '\0') {
+    puVar4 = &DAT_00120d0f;
+  }
+  puVar5 = &DAT_00120d19;
+  if (*(char *)(ph::gEngine + 0x4c0) != '\0') {
+    puVar5 = &DAT_0012a19f;
+  }
+  snprintf(acStack_240,0x200,&DAT_0011eb46,puVar1,
+           *(long *)(ph::gEngine + 0x220) - *(long *)(ph::gEngine + 0x218) >> 5,
+           (ulong)(*(long *)(ph::gEngine + 0x238) - *(long *)(ph::gEngine + 0x230) >> 1) / 3,uVar8,
+           uVar9,puVar13,puVar2,*(long *)(ph::gEngine + 0x300) - *(long *)(ph::gEngine + 0x2f8) >> 5
+           ,(ulong)(*(long *)(ph::gEngine + 0x318) - *(long *)(ph::gEngine + 0x310) >> 1) / 3,uVar14
+           ,uVar10,puVar18,puVar3,puVar4,puVar5);
+                    /* try { // try from 001474dc to 001474e3 has its CatchHandler @ 0014750c */
+  uVar7 = (**(code **)(*param_1 + 0x538))(param_1,acStack_240);
+  std::__ndk1::mutex::unlock((mutex *)(lVar6 + 0x2f10));
+  return uVar7;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_getHoveredHit  @ 0x00146960 ===== */
 
 undefined8 Java_dev_pulsar_home_VrEngineNative_getHoveredHit(long *param_1)
 
@@ -743,11 +1135,11 @@ undefined8 Java_dev_pulsar_home_VrEngineNative_getHoveredHit(long *param_1)
   local_40 = -1.0;
   uStack_3c = 0x3f000000;
   if (ph::gEngine != 0) {
-    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-    local_40 = (float)*(int *)(ph::gEngine + 0x2e4c);
-    uStack_3c = (undefined4)*(undefined8 *)(ph::gEngine + 0x2e50);
-    local_38 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x2e50) >> 0x20);
-    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+    local_40 = (float)*(int *)(ph::gEngine + 0x3bf4);
+    uStack_3c = (undefined4)*(undefined8 *)(ph::gEngine + 0x3bf8);
+    local_38 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x3bf8) >> 0x20);
+    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   }
   uVar2 = (**(code **)(*param_1 + 0x5a8))(param_1,3);
   (**(code **)(*param_1 + 0x6a8))(param_1,uVar2,0,3,&local_40);
@@ -756,7 +1148,7 @@ undefined8 Java_dev_pulsar_home_VrEngineNative_getHoveredHit(long *param_1)
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_getImuDebug  @ 0x0013a210 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_getImuDebug  @ 0x001465dc ===== */
 
 undefined8 Java_dev_pulsar_home_VrEngineNative_getImuDebug(long *param_1)
 
@@ -788,20 +1180,20 @@ undefined8 Java_dev_pulsar_home_VrEngineNative_getImuDebug(long *param_1)
   uStack_64 = 0;
   local_70 = 0;
   if (ph::gEngine != 0) {
-    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0xc0));
-    local_70 = NEON_scvtf(*(undefined8 *)(ph::gEngine + 0x178),4);
-    fStack_68 = (float)*(int *)(ph::gEngine + 0x180);
-    local_4c = *(undefined4 *)(ph::gEngine + 0x19c);
-    uStack_5c = (undefined4)*(undefined8 *)(ph::gEngine + 0x18c);
-    uStack_58 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x18c) >> 0x20);
-    uStack_64 = (undefined4)*(undefined8 *)(ph::gEngine + 0x184);
-    local_60 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x184) >> 0x20);
-    uStack_54 = (undefined4)*(undefined8 *)(ph::gEngine + 0x194);
-    uStack_50 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x194) >> 0x20);
-    local_48 = CONCAT44((float)((ulong)*(undefined8 *)(ph::gEngine + 0x114) >> 0x20) / 0.017453292,
-                        (float)*(undefined8 *)(ph::gEngine + 0x114) / 0.017453292);
-    local_40 = *(float *)(ph::gEngine + 0x11c) / 0.017453292;
-    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0xc0));
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x580));
+    local_70 = NEON_scvtf(*(undefined8 *)(ph::gEngine + 0x638),4);
+    fStack_68 = (float)*(int *)(ph::gEngine + 0x640);
+    local_4c = *(undefined4 *)(ph::gEngine + 0x65c);
+    uStack_5c = (undefined4)*(undefined8 *)(ph::gEngine + 0x64c);
+    uStack_58 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x64c) >> 0x20);
+    uStack_64 = (undefined4)*(undefined8 *)(ph::gEngine + 0x644);
+    local_60 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x644) >> 0x20);
+    uStack_54 = (undefined4)*(undefined8 *)(ph::gEngine + 0x654);
+    uStack_50 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x654) >> 0x20);
+    local_48 = CONCAT44((float)((ulong)*(undefined8 *)(ph::gEngine + 0x5d4) >> 0x20) / 0.017453292,
+                        (float)*(undefined8 *)(ph::gEngine + 0x5d4) / 0.017453292);
+    local_40 = *(float *)(ph::gEngine + 0x5dc) / 0.017453292;
+    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x580));
   }
   uVar2 = (**(code **)(*param_1 + 0x5a8))(param_1,0xd);
   (**(code **)(*param_1 + 0x6a8))(param_1,uVar2,0,0xd,&local_70);
@@ -810,7 +1202,7 @@ undefined8 Java_dev_pulsar_home_VrEngineNative_getImuDebug(long *param_1)
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_getTrackingState  @ 0x0013a0a8 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_getTrackingState  @ 0x00146474 ===== */
 
 undefined4 Java_dev_pulsar_home_VrEngineNative_getTrackingState(void)
 
@@ -823,16 +1215,51 @@ undefined4 Java_dev_pulsar_home_VrEngineNative_getTrackingState(void)
     uVar2 = 0;
   }
   else {
-    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-    uVar2 = *(undefined4 *)(ph::gEngine + 0x2e48);
-    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+    uVar2 = *(undefined4 *)(ph::gEngine + 0x3bf0);
+    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   }
   return uVar2;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_getWindowTexture  @ 0x0013959c ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_getWindowHoveredHit  @ 0x00146a18 ===== */
+
+undefined8
+Java_dev_pulsar_home_VrEngineNative_getWindowHoveredHit
+          (long *param_1,undefined8 param_2,uint param_3)
+
+{
+  long lVar1;
+  undefined8 uVar2;
+  long lVar3;
+  undefined4 uVar4;
+  undefined8 local_50;
+  undefined4 local_48;
+  
+  lVar1 = ph::gEngine;
+  local_48 = 0x3f000000;
+  local_50 = 0x3f00000000000000;
+  if ((param_3 < 5) && (ph::gEngine != 0)) {
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+    lVar3 = ph::gEngine + (ulong)param_3 * 0x78;
+    uVar4 = 0;
+    if (*(char *)(lVar3 + 0x2fa0) != '\0') {
+      uVar4 = 0x3f800000;
+    }
+    local_50 = CONCAT44(*(undefined4 *)(lVar3 + 0x2fa8),uVar4);
+    local_48 = *(undefined4 *)(lVar3 + 0x2fac);
+    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
+  }
+  uVar2 = (**(code **)(*param_1 + 0x5a8))(param_1,3);
+  (**(code **)(*param_1 + 0x6a8))(param_1,uVar2,0,3,&local_50);
+  return uVar2;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_getWindowTexture  @ 0x00144ccc ===== */
 
 undefined4
 Java_dev_pulsar_home_VrEngineNative_getWindowTexture
@@ -843,14 +1270,68 @@ Java_dev_pulsar_home_VrEngineNative_getWindowTexture
   
   uVar1 = 0;
   if ((param_3 < 5) && (ph::gEngine != 0)) {
-    uVar1 = *(undefined4 *)(ph::gEngine + (ulong)param_3 * 0x5c + 0x2a7c);
+    uVar1 = *(undefined4 *)(ph::gEngine + (ulong)param_3 * 0x78 + 0x2f3c);
   }
   return uVar1;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_initSurface  @ 0x00139520 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_handleControllerButton  @ 0x001459c4 ===== */
+
+undefined8
+Java_dev_pulsar_home_VrEngineNative_handleControllerButton
+          (long *param_1,undefined8 param_2,bool param_3)
+
+{
+  undefined8 uVar1;
+  int local_88;
+  int local_80;
+  undefined8 local_7c;
+  int local_74;
+  undefined8 local_70;
+  int local_68;
+  undefined8 local_64;
+  long local_58;
+  undefined8 local_50;
+  undefined8 uStack_48;
+  float local_40;
+  undefined4 local_3c;
+  undefined4 uStack_38;
+  float local_34;
+  undefined4 uStack_30;
+  undefined4 uStack_2c;
+  float fStack_28;
+  
+  uStack_48 = 0x3f0000003f000000;
+  local_50 = 0xbf800000bf800000;
+  uStack_38 = 0x3f000000;
+  local_40 = -1.0;
+  local_3c = 0x3f000000;
+  uStack_2c = 0x3f000000;
+  fStack_28 = 0.0;
+  local_34 = -1.0;
+  uStack_30 = 0x3f000000;
+  if (ph::gEngine != 0) {
+    ph::VrEngine::handleControllerButton((int)ph::gEngine,param_3);
+    uStack_48 = local_7c;
+    local_40 = (float)local_74;
+    local_34 = (float)local_68;
+    local_3c = (undefined4)local_70;
+    uStack_38 = (undefined4)((ulong)local_70 >> 0x20);
+    local_50 = CONCAT44((float)local_80,(float)local_88);
+    fStack_28 = (float)local_58;
+    uStack_30 = (undefined4)local_64;
+    uStack_2c = (undefined4)((ulong)local_64 >> 0x20);
+  }
+  uVar1 = (**(code **)(*param_1 + 0x5a8))(param_1,0xb);
+  (**(code **)(*param_1 + 0x6a8))(param_1,uVar1,0,0xb,&local_50);
+  return uVar1;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_initSurface  @ 0x00144c50 ===== */
 
 uint Java_dev_pulsar_home_VrEngineNative_initSurface
                (undefined8 param_1,undefined8 param_2,long param_3,int param_4,int param_5)
@@ -873,7 +1354,7 @@ uint Java_dev_pulsar_home_VrEngineNative_initSurface
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_load6DofRuntime  @ 0x0013a550 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_load6DofRuntime  @ 0x00147520 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
                (long *param_1,undefined8 param_2,long param_3)
@@ -889,9 +1370,9 @@ void Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
   void *local_68;
   
   if ((param_3 == 0) || (ph::gEngine == 0)) {
-                    /* WARNING: Could not recover jumptable at 0x0013a618. Too many branches */
+                    /* WARNING: Could not recover jumptable at 0x001475e8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(*param_1 + 0x538))(param_1,&UNK_0011faaf);
+    (**(code **)(*param_1 + 0x538))(param_1,&UNK_00121236);
     return;
   }
   pcVar2 = (char *)(**(code **)(*param_1 + 0x548))(param_1,param_3,0);
@@ -909,7 +1390,7 @@ void Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
   if (__n < 0x17) {
     __dest = (void *)((ulong)&local_78 | 1);
     local_78 = CONCAT71(local_78._1_7_,(char)((int)__n << 1));
-    if (__n == 0) goto LAB_0013a648;
+    if (__n == 0) goto LAB_00147618;
   }
   else {
     __dest = operator_new((__n | 0xf) + 1);
@@ -918,20 +1399,20 @@ void Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
     local_68 = __dest;
   }
   memmove(__dest,__s,__n);
-LAB_0013a648:
+LAB_00147618:
   *(undefined1 *)((long)__dest + __n) = 0;
-                    /* try { // try from 0013a64c to 0013a657 has its CatchHandler @ 0013a6d4 */
+                    /* try { // try from 0014761c to 00147627 has its CatchHandler @ 001476a4 */
   ph::Pulsar6DofRuntime::loadLibraries
-            ((Pulsar6DofRuntime *)(lVar1 + 0x1a8),(basic_string *)&local_78);
+            ((Pulsar6DofRuntime *)(lVar1 + 0x668),(basic_string *)&local_78);
   if ((local_78 & 1) != 0) {
     operator_delete(local_68);
   }
   if (pcVar2 != (char *)0x0) {
     (**(code **)(*param_1 + 0x550))(param_1,param_3,pcVar2);
   }
-  lVar1 = ph::gEngine + 0x1b1;
-  if ((*(byte *)(ph::gEngine + 0x1b0) & 1) != 0) {
-    lVar1 = *(long *)(ph::gEngine + 0x1c0);
+  lVar1 = ph::gEngine + 0x671;
+  if ((*(byte *)(ph::gEngine + 0x670) & 1) != 0) {
+    lVar1 = *(long *)(ph::gEngine + 0x680);
   }
   (**(code **)(*param_1 + 0x538))(param_1,lVar1);
   return;
@@ -939,7 +1420,234 @@ LAB_0013a648:
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_notifyPointerActivity  @ 0x00139d3c ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_loadControllerMesh  @ 0x00146b00 ===== */
+
+undefined8
+Java_dev_pulsar_home_VrEngineNative_loadControllerMesh
+          (long *param_1,undefined8 param_2,uint param_3,uint param_4,long param_5)
+
+{
+  long lVar1;
+  long lVar2;
+  uint uVar3;
+  undefined8 uVar4;
+  uchar *__s;
+  void *pvVar5;
+  long lVar6;
+  ulong uVar7;
+  ulong uVar8;
+  ulong uVar9;
+  uint local_d0;
+  undefined4 uStack_cc;
+  undefined4 uStack_c8;
+  undefined4 uStack_c4;
+  undefined8 local_c0;
+  undefined8 uStack_b8;
+  undefined8 local_b0;
+  void *local_a8;
+  void *pvStack_a0;
+  undefined8 uStack_98;
+  void *local_90;
+  void *pvStack_88;
+  undefined8 local_80;
+  void *pvStack_78;
+  void *local_70;
+  undefined8 local_68;
+  
+  uVar4 = 0;
+  if (((param_5 != 0) && ((param_4 | param_3) < 2)) && (ph::gEngine != 0)) {
+    uVar9 = (ulong)param_3;
+    uVar8 = (ulong)param_4;
+    uVar3 = (**(code **)(*param_1 + 0x558))(param_1,param_5);
+    if ((int)uVar3 < 0x38) {
+      uVar4 = 0;
+    }
+    else {
+      uVar7 = (ulong)uVar3;
+      __s = operator_new(uVar7);
+      memset(__s,0,uVar7);
+                    /* try { // try from 00146ba4 to 00146bb7 has its CatchHandler @ 00146de0 */
+      (**(code **)(*param_1 + 0x640))(param_1,param_5,0,uVar3,__s);
+      local_d0 = local_d0 & 0xffffff00;
+      uStack_cc = 0;
+      uStack_c8 = 0;
+      uStack_c4 = 0x3f800000;
+      uStack_b8 = 0;
+      local_c0 = 0;
+      local_a8 = (void *)0x0;
+      local_b0 = 0;
+      uStack_98 = 0;
+      pvStack_a0 = (void *)0x0;
+      pvStack_88 = (void *)0x0;
+      local_90 = (void *)0x0;
+      pvStack_78 = (void *)0x0;
+      local_80 = 0;
+      local_68 = 0;
+      local_70 = (void *)0x0;
+                    /* try { // try from 00146bd8 to 00146be7 has its CatchHandler @ 00146dd0 */
+      uVar7 = ph::ControllerMeshData::parse((ControllerMeshData *)&local_d0,__s,uVar7);
+      lVar1 = ph::gEngine;
+      if ((uVar7 & 1) == 0) {
+        uVar4 = 0;
+      }
+      else {
+                    /* try { // try from 00146bf4 to 00146bfb has its CatchHandler @ 00146dcc */
+        std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+        lVar2 = ph::gEngine;
+        lVar6 = ph::gEngine + uVar9 * 0xe0 + uVar8 * 0x70;
+        pvVar5 = *(void **)(lVar6 + 0x200);
+        *(undefined8 *)(lVar6 + 0x1f8) = local_b0;
+        *(ulong *)(lVar6 + 0x1e0) = CONCAT44(uStack_c4,uStack_c8);
+        *(ulong *)(lVar6 + 0x1d8) = CONCAT44(uStack_cc,local_d0);
+        *(undefined8 *)(lVar6 + 0x1f0) = uStack_b8;
+        *(undefined8 *)(lVar6 + 0x1e8) = local_c0;
+        if (pvVar5 != (void *)0x0) {
+          *(void **)(lVar2 + uVar9 * 0xe0 + uVar8 * 0x70 + 0x208) = pvVar5;
+          operator_delete(pvVar5);
+          *(undefined8 *)(lVar6 + 0x200) = 0;
+          *(undefined8 *)(lVar6 + 0x208) = 0;
+          *(undefined8 *)(lVar6 + 0x210) = 0;
+        }
+        *(void **)(lVar6 + 0x208) = pvStack_a0;
+        *(undefined8 *)(lVar6 + 0x200) = local_a8;
+        lVar6 = lVar2 + uVar9 * 0xe0 + uVar8 * 0x70;
+        *(undefined8 *)(lVar6 + 0x210) = uStack_98;
+        local_a8 = (void *)0x0;
+        pvStack_a0 = (void *)0x0;
+        uStack_98 = 0;
+        pvVar5 = *(void **)(lVar6 + 0x218);
+        if (pvVar5 != (void *)0x0) {
+          *(void **)(lVar2 + uVar9 * 0xe0 + uVar8 * 0x70 + 0x220) = pvVar5;
+          operator_delete(pvVar5);
+          *(undefined8 *)(lVar6 + 0x218) = 0;
+          *(undefined8 *)(lVar6 + 0x220) = 0;
+          *(undefined8 *)(lVar6 + 0x228) = 0;
+        }
+        *(void **)(lVar6 + 0x220) = pvStack_88;
+        *(undefined8 *)(lVar6 + 0x218) = local_90;
+        lVar6 = lVar2 + uVar9 * 0xe0 + uVar8 * 0x70;
+        *(undefined8 *)(lVar6 + 0x228) = local_80;
+        local_90 = (void *)0x0;
+        pvStack_88 = (void *)0x0;
+        local_80 = 0;
+        pvVar5 = *(void **)(lVar6 + 0x230);
+        if (pvVar5 != (void *)0x0) {
+          *(void **)(lVar2 + uVar9 * 0xe0 + uVar8 * 0x70 + 0x238) = pvVar5;
+          operator_delete(pvVar5);
+          *(undefined8 *)(lVar6 + 0x230) = 0;
+          *(undefined8 *)(lVar6 + 0x238) = 0;
+          *(undefined8 *)(lVar6 + 0x240) = 0;
+        }
+        *(void **)(lVar6 + 0x238) = local_70;
+        *(undefined8 *)(lVar6 + 0x230) = pvStack_78;
+        *(undefined8 *)(lVar2 + uVar9 * 0xe0 + uVar8 * 0x70 + 0x240) = local_68;
+        pvStack_78 = (void *)0x0;
+        local_70 = (void *)0x0;
+        local_68 = 0;
+        uVar4 = 1;
+        *(undefined1 *)(ph::gEngine + uVar9 * 2 + uVar8 + 0x398) = 1;
+        std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
+      }
+      if (pvStack_78 != (void *)0x0) {
+        local_70 = pvStack_78;
+        operator_delete(pvStack_78);
+      }
+      if (local_90 != (void *)0x0) {
+        pvStack_88 = local_90;
+        operator_delete(local_90);
+      }
+      if (local_a8 != (void *)0x0) {
+        pvStack_a0 = local_a8;
+        operator_delete(local_a8);
+      }
+      operator_delete(__s);
+    }
+  }
+  return uVar4;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_loadControllerTexture  @ 0x00146df4 ===== */
+
+undefined8
+Java_dev_pulsar_home_VrEngineNative_loadControllerTexture
+          (long *param_1,undefined8 param_2,uint param_3,uint param_4,uint param_5,long param_6)
+
+{
+  long lVar1;
+  long lVar2;
+  int iVar3;
+  undefined8 uVar4;
+  void *__s;
+  void *pvVar5;
+  long lVar6;
+  long lVar7;
+  long lVar8;
+  void *unaff_x19;
+  ulong __n;
+  ulong uVar9;
+  
+  uVar4 = 0;
+  if ((((param_6 != 0) && (0 < (int)param_5)) && (0 < (int)param_4)) &&
+     ((param_3 < 2 && (ph::gEngine != 0)))) {
+    uVar9 = (ulong)param_3;
+    __n = (ulong)param_4 * (ulong)param_5 * 4;
+    iVar3 = (**(code **)(*param_1 + 0x558))(param_1,param_6);
+    if ((ulong)(long)iVar3 < __n) {
+      uVar4 = 0;
+    }
+    else {
+      if (((ulong)param_4 * (ulong)param_5 & 0x3fffffffffffffff) >> 0x3d != 0) {
+                    /* try { // try from 00146f7c to 00146f83 has its CatchHandler @ 00146f94 */
+        uVar4 = std::__ndk1::vector<unsigned_char,std::__ndk1::allocator<unsigned_char>>::
+                __throw_length_error_abi_ne180000_();
+                    /* catch() { ... } // from try @ 00146ed0 with catch @ 00146f84 */
+                    /* catch() { ... } // from try @ 00146eb4 with catch @ 00146f88 */
+        operator_delete(unaff_x19);
+                    /* WARNING: Subroutine does not return */
+        _Unwind_Resume(uVar4);
+      }
+                    /* try { // try from 00146e90 to 00146e97 has its CatchHandler @ 00146f94 */
+      __s = operator_new(__n);
+      memset(__s,0,__n);
+                    /* try { // try from 00146eb4 to 00146ec7 has its CatchHandler @ 00146f88 */
+      (**(code **)(*param_1 + 0x640))(param_1,param_6,0,__n & 0xffffffff,__s);
+      lVar2 = ph::gEngine;
+                    /* try { // try from 00146ed0 to 00146ed7 has its CatchHandler @ 00146f84 */
+      std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+      lVar8 = ph::gEngine;
+      lVar6 = ph::gEngine + uVar9 * 0x18;
+      pvVar5 = *(void **)(lVar6 + 0x3f0);
+      if (pvVar5 == (void *)0x0) {
+        lVar7 = ph::gEngine;
+      }
+      else {
+        *(void **)(ph::gEngine + uVar9 * 0x18 + 0x3f8) = pvVar5;
+        operator_delete(pvVar5);
+        *(undefined8 *)(lVar6 + 0x3f0) = 0;
+        *(undefined8 *)(lVar6 + 0x3f8) = 0;
+        lVar7 = ph::gEngine;
+        *(undefined8 *)(lVar6 + 0x400) = 0;
+      }
+      lVar1 = lVar7 + uVar9 * 4;
+      lVar8 = lVar8 + uVar9 * 0x18;
+      *(uint *)(lVar1 + 0x420) = param_4;
+      *(uint *)(lVar1 + 0x428) = param_5;
+      *(undefined8 *)(lVar6 + 0x3f0) = __s;
+      *(void **)(lVar8 + 0x400) = (void *)((long)__s + __n);
+      *(void **)(lVar8 + 0x3f8) = (void *)((long)__s + __n);
+      *(undefined1 *)(lVar7 + uVar9 + 0x430) = 1;
+      std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x2f10));
+      uVar4 = 1;
+    }
+  }
+  return uVar4;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_notifyPointerActivity  @ 0x00145830 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_notifyPointerActivity(void)
 
@@ -950,15 +1658,15 @@ void Java_dev_pulsar_home_VrEngineNative_notifyPointerActivity(void)
   if (ph::gEngine == 0) {
     return;
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-  *(undefined4 *)(ph::gEngine + 0x2db0) = 0;
-  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  *(undefined4 *)(ph::gEngine + 0x32fc) = 0;
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_push6DofImu  @ 0x0013a7c8 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_push6DofImu  @ 0x00147798 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_push6DofImu
                (undefined8 param_1,undefined4 param_2,undefined4 param_3,uint param_4,
@@ -981,9 +1689,9 @@ void Java_dev_pulsar_home_VrEngineNative_push6DofImu
   ulong local_88;
   
   lVar1 = ph::gEngine;
-  if (((ph::gEngine != 0) && (*(char *)(ph::gEngine + 0x1a9) != '\0')) &&
-     (lVar2 = *(long *)(ph::gEngine + 0x1e8), lVar2 != 0)) {
-    *(undefined8 *)(ph::gEngine + 0x2a38) = param_10;
+  if (((ph::gEngine != 0) && (*(char *)(ph::gEngine + 0x669) != '\0')) &&
+     (lVar2 = *(long *)(ph::gEngine + 0x6a8), lVar2 != 0)) {
+    *(undefined8 *)(ph::gEngine + 0x2ef8) = param_10;
     local_a8 = 0;
     local_a0 = 0;
     _local_90 = CONCAT44(param_3,param_2);
@@ -997,7 +1705,7 @@ void Java_dev_pulsar_home_VrEngineNative_push6DofImu
     uStack_c0 = 0x20;
     local_b8 = param_10;
     puStack_b0 = &local_a0;
-    (**(code **)(*(long *)(lVar1 + 0x1d8) + 0x70))(lVar2,acStack_1c0);
+    (**(code **)(*(long *)(lVar1 + 0x698) + 0x70))(lVar2,acStack_1c0);
     local_a8 = 0;
     local_a0 = 1;
     _local_90 = CONCAT44(param_6,param_5);
@@ -1011,14 +1719,14 @@ void Java_dev_pulsar_home_VrEngineNative_push6DofImu
     uStack_c0 = 0x20;
     local_b8 = param_10;
     puStack_b0 = &local_a0;
-    (**(code **)(*(long *)(lVar1 + 0x1d8) + 0x70))(*(undefined8 *)(lVar1 + 0x1e8),acStack_1c0);
+    (**(code **)(*(long *)(lVar1 + 0x698) + 0x70))(*(undefined8 *)(lVar1 + 0x6a8),acStack_1c0);
   }
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_push6DofStereo  @ 0x0013a908 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_push6DofStereo  @ 0x001478d8 ===== */
 
 uint Java_dev_pulsar_home_VrEngineNative_push6DofStereo
                (long *param_1,undefined8 param_2,ulong param_3,uint param_4,long param_5,
@@ -1044,15 +1752,15 @@ uint Java_dev_pulsar_home_VrEngineNative_push6DofStereo
   if ((puVar2 == (uchar *)0x0) || (puVar3 == (uchar *)0x0)) {
     uVar4 = 0;
     uVar1 = 0;
-    if (puVar2 == (uchar *)0x0) goto LAB_0013a9dc;
+    if (puVar2 == (uchar *)0x0) goto LAB_001479ac;
   }
   else {
     uVar1 = ph::Pulsar6DofRuntime::pushStereoAFrame
-                      ((Pulsar6DofRuntime *)(ph::gEngine + 0x1a8),param_3,param_4,puVar2,puVar3);
+                      ((Pulsar6DofRuntime *)(ph::gEngine + 0x668),param_3,param_4,puVar2,puVar3);
   }
   uVar4 = uVar1;
   (**(code **)(*param_1 + 0x600))(param_1,param_5,puVar2,2);
-LAB_0013a9dc:
+LAB_001479ac:
   if (puVar3 != (uchar *)0x0) {
     (**(code **)(*param_1 + 0x600))(param_1,param_6,puVar3,2);
   }
@@ -1061,74 +1769,118 @@ LAB_0013a9dc:
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_recenter  @ 0x0013a304 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_recenter  @ 0x001466d0 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_recenter(void)
 
 {
   undefined8 *puVar1;
-  char *pcVar2;
+  long lVar2;
   long lVar3;
-  long lVar4;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   float local_38;
   float fStack_34;
   
-  lVar3 = ph::gEngine;
+  lVar2 = ph::gEngine;
   if (ph::gEngine == 0) {
     return;
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0xc0));
-  fVar7 = *(float *)(lVar3 + 0xec);
-  fVar6 = *(float *)(lVar3 + 0xf0);
-  fVar9 = *(float *)(lVar3 + 0xe8);
-  fVar10 = fVar9 + fVar6 * 0.0;
-  fVar8 = fVar6 * -0.0 - fVar7;
-  fVar5 = fVar7 * -0.0 + fVar9 * 0.0;
-  fVar10 = fVar10 + fVar10;
-  fVar8 = fVar8 + fVar8;
-  fVar5 = fVar5 + fVar5;
-  fVar5 = atan2f(-(-(fVar6 * fVar10) + fVar5 * fVar7 + *(float *)(lVar3 + 0xf4) * fVar8 + 0.0),
-                 -(*(float *)(lVar3 + 0xf4) * fVar5 + -1.0 + -(fVar7 * fVar8) + fVar10 * fVar9));
-  sincosf(fVar5 * -0.5,&fStack_34,&local_38);
-  *(undefined1 *)(lVar3 + 0x148) = 0;
-  *(float *)(lVar3 + 0x104) = local_38;
-  *(float *)(lVar3 + 0xf8) = fStack_34 * 0.0;
-  *(float *)(lVar3 + 0xfc) = fStack_34;
-  *(float *)(lVar3 + 0x100) = fStack_34 * 0.0;
-  std::__ndk1::mutex::unlock((mutex *)(lVar3 + 0xc0));
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x580));
+  fVar5 = *(float *)(lVar2 + 0x5b0);
+  fVar6 = *(float *)(lVar2 + 0x5ac);
+  fVar8 = *(float *)(lVar2 + 0x5a8);
+  fVar9 = fVar8 + fVar5 * 0.0;
+  fVar7 = fVar5 * -0.0 - fVar6;
+  fVar4 = fVar6 * -0.0 + fVar8 * 0.0;
+  fVar9 = fVar9 + fVar9;
+  fVar7 = fVar7 + fVar7;
+  fVar4 = fVar4 + fVar4;
+  fVar4 = atan2f(-(-(fVar5 * fVar9) + fVar4 * fVar6 + *(float *)(lVar2 + 0x5b4) * fVar7 + 0.0),
+                 -(*(float *)(lVar2 + 0x5b4) * fVar4 + -1.0 + -(fVar6 * fVar7) + fVar9 * fVar8));
+  sincosf(fVar4 * -0.5,&fStack_34,&local_38);
+  *(undefined1 *)(lVar2 + 0x608) = 0;
+  *(float *)(lVar2 + 0x5bc) = fStack_34;
+  *(float *)(lVar2 + 0x5c4) = local_38;
+  *(float *)(lVar2 + 0x5b8) = fStack_34 * 0.0;
+  *(float *)(lVar2 + 0x5c0) = fStack_34 * 0.0;
+  std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x580));
+  lVar2 = ph::gEngine;
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2e94));
+  *(undefined1 *)(lVar2 + 0x2ef4) = 0;
+  std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x2e94));
+  lVar2 = ph::gEngine;
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
   lVar3 = ph::gEngine;
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x29d4));
-  *(undefined1 *)(lVar3 + 0x2a34) = 0;
-  std::__ndk1::mutex::unlock((mutex *)(lVar3 + 0x29d4));
-  lVar3 = ph::gEngine;
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-  lVar4 = ph::gEngine;
-  pcVar2 = (char *)(ph::gEngine + 0x2dc0);
-  puVar1 = (undefined8 *)(ph::gEngine + 0x2e60);
-  *(undefined8 *)(ph::gEngine + 0x2e68) = 0;
+  puVar1 = (undefined8 *)(ph::gEngine + 0x3ea4);
+  *(undefined8 *)(ph::gEngine + 0x3c48) = 0;
   *puVar1 = 0;
-  if (*pcVar2 != '\0') {
-    *(undefined8 *)(lVar4 + 0x2df4) = *(undefined8 *)(lVar4 + 0x2dd8);
-    *(undefined4 *)(lVar4 + 0x2df0) = *(undefined4 *)(lVar4 + 0x2dd4);
-    *(ulong *)(lVar4 + 0x2de4) =
-         CONCAT44(-(float)((ulong)*(undefined8 *)(lVar4 + 0x2dc8) >> 0x20),
-                  -(float)*(undefined8 *)(lVar4 + 0x2dc8));
-    *(float *)(lVar4 + 0x2dec) = -*(float *)(lVar4 + 0x2dd0);
-    *(undefined4 *)(lVar4 + 0x2dfc) = *(undefined4 *)(lVar4 + 0x2de0);
+  *(undefined8 *)(lVar3 + 0x3eac) = 0;
+  *(undefined8 *)(lVar3 + 0x3c00) = 0xffffffffffffffff;
+  *(undefined8 *)(lVar3 + 0x3eb4) = 0;
+  *(undefined8 *)(lVar3 + 0x3ebc) = 0x3f80000000000000;
+  *(undefined2 *)(lVar3 + 0x3c08) = 0;
+  *(undefined2 *)(lVar3 + 0x3c38) = 0;
+  *(undefined8 *)(lVar3 + 0x3c40) = 0x3f0000003f000000;
+  *(undefined8 *)(lVar3 + 0x3c58) = 0x3f0000003f000000;
+  *(undefined1 *)(lVar3 + 0x3c3a) = 0;
+  *(undefined8 *)(lVar3 + 0x3c74) = 0;
+  *(undefined8 *)(lVar3 + 0x3c6c) = 0x3f0000003f000000;
+  *(undefined8 *)(lVar3 + 0x3c8c) = 0;
+  *(undefined8 *)(lVar3 + 0x3c84) = 0x3f0000003f000000;
+  *(undefined8 *)(lVar3 + 0x3c7c) = 0xffffffff00000000;
+  *(undefined4 *)(lVar3 + 0x3c4f) = 0;
+  *(undefined2 *)(lVar3 + 0x3d00) = 0;
+  *(undefined8 *)(lVar3 + 0x3e94) = 0;
+  *(undefined1 *)(lVar3 + 0x3d18) = 0;
+  *(undefined1 *)(lVar3 + 0x3c0a) = 0;
+  *(undefined4 *)(lVar3 + 0x3c0c) = 0xffffffff;
+  *(undefined4 *)(lVar3 + 0x3c3c) = 0xffffffff;
+  *(undefined4 *)(lVar3 + 0x3c54) = 0xffffffff;
+  *(undefined8 *)(lVar3 + 0x3c60) = 0;
+  *(undefined4 *)(lVar3 + 0x3c68) = 0xffffffff;
+  *(undefined4 *)(lVar3 + 0x3c94) = 0;
+  *(undefined4 *)(lVar3 + 0x2f6c) = 0;
+  *(undefined8 *)(lVar3 + 0x2f70) = 0;
+  *(undefined2 *)(lVar3 + 0x2fa1) = 0;
+  *(undefined4 *)(lVar3 + 0x2fa4) = 0xffffffff;
+  *(undefined4 *)(lVar3 + 0x2fe4) = 0;
+  *(undefined8 *)(lVar3 + 0x2fe8) = 0;
+  *(undefined2 *)(lVar3 + 0x3019) = 0;
+  *(undefined4 *)(lVar3 + 0x301c) = 0xffffffff;
+  *(undefined4 *)(lVar3 + 0x305c) = 0;
+  *(undefined8 *)(lVar3 + 0x3060) = 0;
+  *(undefined2 *)(lVar3 + 0x3091) = 0;
+  *(undefined4 *)(lVar3 + 0x3094) = 0xffffffff;
+  *(undefined4 *)(lVar3 + 0x30d4) = 0;
+  *(undefined8 *)(lVar3 + 0x30d8) = 0;
+  *(undefined2 *)(lVar3 + 0x3109) = 0;
+  *(undefined4 *)(lVar3 + 0x310c) = 0xffffffff;
+  *(undefined4 *)(lVar3 + 0x314c) = 0;
+  *(undefined8 *)(lVar3 + 0x3150) = 0;
+  *(undefined2 *)(lVar3 + 0x3181) = 0;
+  *(undefined4 *)(lVar3 + 0x3184) = 0xffffffff;
+  if (*(char *)(lVar3 + 0x3310) != '\0') {
+    *(undefined8 *)(lVar3 + 0x335c) = *(undefined8 *)(lVar3 + 0x3340);
+    *(undefined4 *)(lVar3 + 0x3364) = *(undefined4 *)(lVar3 + 0x3348);
+    *(undefined4 *)(lVar3 + 0x3358) = *(undefined4 *)(lVar3 + 0x333c);
+    *(ulong *)(lVar3 + 0x334c) =
+         CONCAT44(-(float)((ulong)*(undefined8 *)(lVar3 + 0x3330) >> 0x20),
+                  -(float)*(undefined8 *)(lVar3 + 0x3330));
+    *(float *)(lVar3 + 0x3354) = -*(float *)(lVar3 + 0x3338);
+    *(int *)(lVar3 + 0x332c) = *(int *)(lVar3 + 0x332c) + 1;
   }
-  std::__ndk1::mutex::unlock((mutex *)(lVar3 + 0x2a50));
+  std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x2f10));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_releaseSurface  @ 0x00139588 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_releaseSurface  @ 0x00144cb8 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_releaseSurface(void)
 
@@ -1142,7 +1894,7 @@ void Java_dev_pulsar_home_VrEngineNative_releaseSurface(void)
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_renderFrame  @ 0x0013a484 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_renderFrame  @ 0x0014694c ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_renderFrame(float param_1)
 
@@ -1156,122 +1908,488 @@ void Java_dev_pulsar_home_VrEngineNative_renderFrame(float param_1)
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_resetImuToForward  @ 0x00139ba4 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_resetImuToForward  @ 0x001453b0 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_resetImuToForward(void)
 
 {
+  undefined8 *puVar1;
+  long lVar2;
+  
+  lVar2 = ph::gEngine;
+  if (ph::gEngine == 0) {
+    return;
+  }
+  puVar1 = (undefined8 *)(ph::gEngine + 0x5a8);
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x580));
+  *(undefined4 *)(lVar2 + 0x5fc) = 0;
+  *(undefined1 *)(lVar2 + 0x608) = 0;
+  *(undefined8 *)(lVar2 + 0x5c8) = 0;
+  *(undefined8 *)(lVar2 + 0x5b0) = 0x3f80000000000000;
+  *puVar1 = 0;
+  *(undefined8 *)(lVar2 + 0x5c0) = 0x3f80000000000000;
+  *(undefined8 *)(lVar2 + 0x5b8) = 0;
+  *(undefined4 *)(lVar2 + 0x5d0) = 0;
+  *(undefined8 *)(lVar2 + 0x600) = 0x3f80000000000000;
+  *(undefined4 *)(lVar2 + 0x5f8) = 0;
+  *(undefined8 *)(lVar2 + 0x5f0) = 0;
+  *(undefined4 *)(lVar2 + 0x5ec) = 0;
+  *(undefined1 *)(lVar2 + 0x628) = 0;
+  *(undefined8 *)(lVar2 + 0x618) = 0;
+  *(undefined8 *)(lVar2 + 0x610) = 0;
+  *(undefined4 *)(lVar2 + 0x620) = 0;
+  std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x580));
+  return;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_resetWindowScales  @ 0x001457c8 ===== */
+
+void Java_dev_pulsar_home_VrEngineNative_resetWindowScales(void)
+
+{
   long lVar1;
+  long lVar2;
   
   lVar1 = ph::gEngine;
   if (ph::gEngine == 0) {
     return;
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0xc0));
-  *(undefined8 *)(lVar1 + 0x130) = 0;
-  *(undefined8 *)(lVar1 + 0x138) = 0;
-  *(undefined1 *)(lVar1 + 0x148) = 0;
-  *(undefined8 *)(lVar1 + 0x108) = 0;
-  *(undefined8 *)(lVar1 + 0xf0) = 0x3f80000000000000;
-  *(undefined8 *)(lVar1 + 0xe8) = 0;
-  *(undefined8 *)(lVar1 + 0x100) = 0x3f80000000000000;
-  *(undefined8 *)(lVar1 + 0xf8) = 0;
-  *(undefined4 *)(lVar1 + 0x110) = 0;
-  *(undefined8 *)(lVar1 + 0x140) = 0x3f80000000000000;
-  *(undefined4 *)(lVar1 + 300) = 0;
-  *(undefined1 *)(lVar1 + 0x168) = 0;
-  *(undefined8 *)(lVar1 + 0x150) = 0;
-  *(undefined8 *)(lVar1 + 0x158) = 0;
-  *(undefined4 *)(lVar1 + 0x160) = 0;
-  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0xc0));
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  lVar2 = ph::gEngine;
+  *(undefined4 *)(ph::gEngine + 0x2f78) = 0x3f800000;
+  *(undefined4 *)(lVar2 + 0x2ff0) = 0x3f800000;
+  *(undefined4 *)(lVar2 + 0x3068) = 0x3f800000;
+  *(undefined4 *)(lVar2 + 0x30e0) = 0x3f800000;
+  *(undefined4 *)(lVar2 + 0x3158) = 0x3f800000;
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_setCinemaLockConfig  @ 0x001399cc ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_setCinemaLockConfig  @ 0x00145218 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_setCinemaLockConfig
-               (float param_1,undefined8 param_2,undefined8 param_3,uint param_4,char param_5)
+               (float param_1,undefined1 param_2 [16],undefined4 param_3,undefined4 param_4,
+               undefined8 param_5,undefined8 param_6,uint param_7,char param_8)
 
 {
-  uint uVar1;
-  long lVar2;
-  long lVar3;
-  uint uVar4;
-  float fVar5;
+  VrEngine *pVVar1;
+  undefined8 *puVar2;
+  VrEngine *pVVar3;
+  VrEngine *pVVar4;
+  uint uVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
-  float local_48;
-  float local_44;
+  undefined8 local_e0;
+  undefined8 uStack_d8;
+  timespec local_d0 [7];
+  undefined4 local_60;
+  undefined4 uStack_5c;
+  undefined4 uStack_58;
+  undefined4 uStack_54;
   
-  lVar2 = ph::gEngine;
-  if (ph::gEngine != 0) {
-    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-    lVar3 = ph::gEngine;
-    uVar4 = param_4;
-    if (1 < (int)param_4) {
-      uVar4 = 2;
+  pVVar1 = ph::gEngine;
+  if (ph::gEngine != (VrEngine *)0x0) {
+    uVar5 = param_7;
+    if (1 < (int)param_7) {
+      uVar5 = 2;
     }
-    uVar4 = uVar4 & ((int)uVar4 >> 0x1f ^ 0xffffffffU);
-    uVar1 = *(uint *)(ph::gEngine + 0x2e58);
-    *(bool *)(ph::gEngine + 0x2e5c) = param_5 == '\x01';
-    *(uint *)(lVar3 + 0x2e58) = uVar4;
-    if (uVar1 != uVar4) {
-      *(undefined8 *)(lVar3 + 0x2e68) = 0;
-      *(undefined8 *)(lVar3 + 0x2e60) = 0;
-    }
-    std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x2a50));
-    lVar2 = ph::gEngine;
-    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0xc0));
-    fVar5 = 0.0;
+    uVar5 = uVar5 & ((int)uVar5 >> 0x1f ^ 0xffffffffU);
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x580));
+    uStack_5c = 0x3a83126f;
+    fVar6 = 0.0;
     if (0.0 <= param_1) {
-      fVar5 = param_1;
+      fVar6 = param_1;
     }
-    fVar6 = 35.0;
-    if (fVar5 <= 35.0) {
-      fVar6 = fVar5;
+    fVar7 = 35.0;
+    if (fVar6 <= 35.0) {
+      fVar7 = fVar6;
     }
-    *(float *)(lVar2 + 0x174) = fVar6 * 0.001;
-    std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0xc0));
-    lVar2 = ph::gEngine;
-    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0xc0));
-    *(bool *)(lVar2 + 0x14a) = param_4 == 1 || param_5 == '\x01';
-    std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0xc0));
-    lVar2 = ph::gEngine;
-    if ((param_4 != 2) && (uVar1 == 2)) {
-      std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0xc0));
-      fVar7 = *(float *)(lVar2 + 0xec);
-      fVar6 = *(float *)(lVar2 + 0xf0);
-      fVar9 = *(float *)(lVar2 + 0xe8);
-      fVar10 = fVar9 + fVar6 * 0.0;
-      fVar8 = fVar6 * -0.0 - fVar7;
-      fVar5 = fVar7 * -0.0 + fVar9 * 0.0;
-      fVar10 = fVar10 + fVar10;
-      fVar8 = fVar8 + fVar8;
-      fVar5 = fVar5 + fVar5;
-      fVar5 = atan2f(-(-(fVar6 * fVar10) + fVar5 * fVar7 + *(float *)(lVar2 + 0xf4) * fVar8 + 0.0),
-                     -(*(float *)(lVar2 + 0xf4) * fVar5 + -1.0 + -(fVar7 * fVar8) + fVar10 * fVar9))
-      ;
-      sincosf(fVar5 * -0.5,&local_44,&local_48);
-      *(float *)(lVar2 + 0x104) = local_48;
-      *(float *)(lVar2 + 0xf8) = local_44 * 0.0;
-      *(float *)(lVar2 + 0xfc) = local_44;
-      *(float *)(lVar2 + 0x100) = local_44 * 0.0;
-      *(undefined1 *)(lVar2 + 0x148) = 0;
-      std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0xc0));
-      return;
+    *(float *)(pVVar1 + 0x634) = fVar7 * 0.001;
+    std::__ndk1::mutex::unlock((mutex *)(pVVar1 + 0x580));
+    pVVar1 = ph::gEngine;
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x580));
+    pVVar1[0x60a] = (VrEngine)(param_8 == '\x01' || param_7 == 1);
+    std::__ndk1::mutex::unlock((mutex *)(pVVar1 + 0x580));
+    local_60 = ph::ImuFusion::sampleForRender(0.0);
+    local_d0[0].tv_sec = 0;
+    local_d0[0].tv_nsec = 0;
+    uStack_58 = param_3;
+    uStack_54 = param_4;
+    clock_gettime(1,local_d0);
+    pVVar3 = ph::gEngine;
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+    pVVar4 = ph::gEngine;
+    pVVar1 = ph::gEngine + 0x3e9c;
+    ph::gEngine[0x3ea0] = (VrEngine)(param_8 == '\x01');
+    if (*(uint *)pVVar1 != uVar5) {
+                    /* try { // try from 00145334 to 00145343 has its CatchHandler @ 0014539c */
+      ph::ExternalPoseState::sample((long)(pVVar4 + 0x3310));
+      puVar2 = (undefined8 *)&local_60;
+      if ((char)local_d0[0].tv_sec != '\0') {
+        puVar2 = (undefined8 *)((ulong)local_d0 | 4);
+      }
+      uStack_d8 = puVar2[1];
+      local_e0 = *puVar2;
+                    /* try { // try from 00145364 to 0014536f has its CatchHandler @ 00145398 */
+      ph::VrEngine::switchCinemaLockModeLocked(ph::gEngine,uVar5,(Quat *)&local_e0);
     }
+    std::__ndk1::mutex::unlock((mutex *)(pVVar3 + 0x2f10));
   }
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_setOptics  @ 0x0013987c ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_setControllerGrab  @ 0x00145f78 ===== */
+
+bool Java_dev_pulsar_home_VrEngineNative_setControllerGrab
+               (undefined8 param_1,undefined8 param_2,bool param_3,char param_4)
+
+{
+  bool bVar1;
+  int local_58;
+  
+  bVar1 = ph::gEngine != 0;
+  if (bVar1) {
+    ph::VrEngine::handleControllerButton((int)ph::gEngine,param_3);
+  }
+  return bVar1 && (local_58 != 0 && param_4 != '\x01');
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_setControllerModelPreview  @ 0x00146fb4 ===== */
+
+void Java_dev_pulsar_home_VrEngineNative_setControllerModelPreview
+               (undefined8 param_1,undefined8 param_2,char param_3)
+
+{
+  long lVar1;
+  long lVar2;
+  
+  lVar1 = ph::gEngine;
+  if (ph::gEngine == 0) {
+    return;
+  }
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  lVar2 = ph::gEngine;
+  *(bool *)(ph::gEngine + 0x4c0) = param_3 == '\x01';
+  *(undefined1 *)(lVar2 + 0x4c1) = 0;
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
+  return;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_setControllerModelTransform  @ 0x0014701c ===== */
+
+void Java_dev_pulsar_home_VrEngineNative_setControllerModelTransform
+               (float param_1,float param_2,float param_3,float param_4,float param_5,
+               undefined4 param_6,undefined4 param_7,undefined4 param_8,undefined8 param_9,
+               undefined8 param_10,uint param_11,char param_12)
+
+{
+  long lVar1;
+  long lVar2;
+  undefined8 uVar3;
+  undefined8 uVar4;
+  float fVar5;
+  undefined8 uVar6;
+  undefined8 uVar7;
+  float in_stack_00000000;
+  float in_stack_00000008;
+  float in_stack_00000010;
+  float in_stack_00000018;
+  
+  lVar2 = ph::gEngine;
+  if ((1 < param_11) || (ph::gEngine == 0)) {
+    return;
+  }
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  lVar1 = ph::gEngine + (ulong)param_11 * 0x40;
+  *(bool *)(lVar1 + 0x440) = 0.0 < param_1 && param_12 == '\x01';
+  *(float *)(lVar1 + 0x444) = param_1;
+  fVar5 = SQRT(param_3 * param_3 + param_2 * param_2 + param_4 * param_4 + param_5 * param_5);
+  uVar4 = 0x3f80000000000000;
+  uVar3 = 0;
+  uVar6 = uVar3;
+  uVar7 = uVar4;
+  if (1e-07 <= fVar5) {
+    fVar5 = 1.0 / fVar5;
+    uVar6 = CONCAT44(param_3 * fVar5,param_2 * fVar5);
+    uVar7 = CONCAT44(param_5 * fVar5,param_4 * fVar5);
+  }
+  *(undefined4 *)(lVar1 + 0x458) = param_6;
+  *(undefined8 *)(lVar1 + 0x450) = uVar7;
+  *(undefined8 *)(lVar1 + 0x448) = uVar6;
+  *(undefined4 *)(lVar1 + 0x45c) = param_7;
+  *(undefined4 *)(lVar1 + 0x460) = param_8;
+  fVar5 = SQRT(in_stack_00000008 * in_stack_00000008 + in_stack_00000000 * in_stack_00000000 +
+               in_stack_00000010 * in_stack_00000010 + in_stack_00000018 * in_stack_00000018);
+  if (1e-07 <= fVar5) {
+    fVar5 = 1.0 / fVar5;
+    uVar3 = CONCAT44(in_stack_00000008 * fVar5,in_stack_00000000 * fVar5);
+    uVar4 = CONCAT44(in_stack_00000018 * fVar5,in_stack_00000010 * fVar5);
+  }
+  *(undefined8 *)(lVar1 + 0x46c) = uVar4;
+  *(undefined8 *)(lVar1 + 0x464) = uVar3;
+  std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x2f10));
+  return;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_setControllerStick  @ 0x00145fd0 ===== */
+
+void Java_dev_pulsar_home_VrEngineNative_setControllerStick
+               (undefined4 param_1,undefined4 param_2,undefined8 param_3,undefined8 param_4,
+               uint param_5)
+
+{
+  long lVar1;
+  long lVar2;
+  
+  lVar2 = ph::gEngine;
+  if ((param_5 < 2) && (ph::gEngine != 0)) {
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+    lVar1 = ph::gEngine + (ulong)param_5 * 4;
+    *(undefined4 *)(lVar1 + 0x3cc0) = param_1;
+    *(undefined4 *)(lVar1 + 0x3cc8) = param_2;
+    std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x2f10));
+    return;
+  }
+  return;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_setHudButtonRects  @ 0x00145558 ===== */
+
+void Java_dev_pulsar_home_VrEngineNative_setHudButtonRects
+               (long *param_1,undefined8 param_2,long param_3)
+
+{
+  ulong uVar1;
+  uint uVar2;
+  bool bVar3;
+  int iVar4;
+  undefined8 *puVar5;
+  undefined8 *puVar6;
+  long lVar7;
+  int iVar8;
+  void *pvVar9;
+  undefined8 *puVar10;
+  void *pvVar11;
+  undefined8 *puVar12;
+  ulong uVar13;
+  ulong uVar14;
+  ulong uVar15;
+  long lVar16;
+  undefined8 uVar17;
+  undefined8 uVar18;
+  undefined8 *local_78;
+  undefined8 *local_68;
+  
+  if (ph::gEngine == 0) {
+    return;
+  }
+  local_78 = (undefined8 *)0x0;
+  local_68 = (undefined8 *)0x0;
+  if (param_3 != 0) {
+                    /* try { // try from 00145598 to 001455a7 has its CatchHandler @ 00145794 */
+    iVar8 = (**(code **)(*param_1 + 0x558))(param_1,param_3);
+    iVar4 = iVar8 + 3;
+    if (-1 < iVar8) {
+      iVar4 = iVar8;
+    }
+    if (iVar8 - 4U < 0x100) {
+      uVar2 = iVar4 >> 2;
+      uVar15 = (ulong)uVar2;
+                    /* try { // try from 001455c8 to 001455cf has its CatchHandler @ 0014578c */
+      pvVar9 = operator_new((ulong)(uVar2 << 4));
+      memset(pvVar9,0,(ulong)(uVar2 << 4));
+                    /* try { // try from 001455f0 to 0014560b has its CatchHandler @ 00145790 */
+      (**(code **)(*param_1 + 0x668))(param_1,param_3,0,uVar2 << 2,pvVar9);
+      puVar10 = operator_new(uVar15 << 4);
+      local_68 = puVar10 + uVar15 * 2;
+      uVar14 = 0;
+      local_78 = puVar10;
+      do {
+        puVar5 = (undefined8 *)((long)pvVar9 + uVar14 * 0x10);
+        uVar18 = puVar5[1];
+        uVar17 = *puVar5;
+        if (puVar10 < local_68) {
+          puVar10[1] = uVar18;
+          *puVar10 = uVar17;
+          puVar5 = puVar10;
+        }
+        else {
+          lVar16 = (long)puVar10 - (long)local_78 >> 4;
+          uVar1 = lVar16 + 1;
+          if (uVar1 >> 0x3c != 0) {
+                    /* try { // try from 00145780 to 0014578b has its CatchHandler @ 001457a4 */
+            std::__ndk1::vector<ph::UiUvRect,std::__ndk1::allocator<ph::UiUvRect>>::
+            __throw_length_error_abi_ne180000_();
+LAB_00145788:
+                    /* WARNING: Subroutine does not return */
+            std::__throw_bad_array_new_length_abi_ne180000_();
+          }
+          uVar13 = (long)local_68 - (long)local_78 >> 3;
+          if (uVar13 <= uVar1) {
+            uVar13 = uVar1;
+          }
+          if (0x7fffffffffffffef < (ulong)((long)local_68 - (long)local_78)) {
+            uVar13 = 0xfffffffffffffff;
+          }
+          if (uVar13 == 0) {
+            pvVar11 = (void *)0x0;
+          }
+          else {
+            if (uVar13 >> 0x3c != 0) goto LAB_00145788;
+                    /* try { // try from 00145694 to 00145697 has its CatchHandler @ 001457a0 */
+            pvVar11 = operator_new(uVar13 << 4);
+          }
+          puVar5 = (undefined8 *)((long)pvVar11 + lVar16 * 0x10);
+          local_68 = (undefined8 *)((long)pvVar11 + uVar13 * 0x10);
+          puVar5[1] = uVar18;
+          *puVar5 = uVar17;
+          puVar12 = puVar5;
+          if (puVar10 == local_78) {
+            local_78 = puVar5;
+          }
+          else {
+            do {
+              puVar6 = puVar10 + -1;
+              uVar17 = puVar10[-2];
+              puVar10 = puVar10 + -2;
+              puVar12[-1] = *puVar6;
+              puVar12[-2] = uVar17;
+              puVar12 = puVar12 + -2;
+            } while (puVar10 != local_78);
+            bVar3 = local_78 == (undefined8 *)0x0;
+            puVar10 = local_78;
+            local_78 = puVar12;
+            if (bVar3) goto LAB_00145630;
+          }
+          operator_delete(puVar10);
+        }
+LAB_00145630:
+        puVar10 = puVar5 + 2;
+        uVar14 = uVar14 + 1;
+      } while (uVar14 != uVar15);
+      operator_delete(pvVar9);
+      goto LAB_00145710;
+    }
+  }
+  puVar10 = (undefined8 *)0x0;
+LAB_00145710:
+  lVar16 = ph::gEngine;
+                    /* try { // try from 00145718 to 0014571f has its CatchHandler @ 00145798 */
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  lVar7 = ph::gEngine;
+  pvVar9 = *(void **)(ph::gEngine + 0x3c20);
+  if (pvVar9 != (void *)0x0) {
+    *(void **)(ph::gEngine + 0x3c28) = pvVar9;
+    operator_delete(pvVar9);
+    *(undefined8 *)(lVar7 + 0x3c20) = 0;
+    *(undefined8 *)(lVar7 + 0x3c28) = 0;
+    *(undefined8 *)(lVar7 + 0x3c30) = 0;
+  }
+  *(undefined8 **)(lVar7 + 0x3c28) = puVar10;
+  *(undefined8 **)(lVar7 + 0x3c20) = local_78;
+  *(undefined8 **)(lVar7 + 0x3c30) = local_68;
+  std::__ndk1::mutex::unlock((mutex *)(lVar16 + 0x2f10));
+  return;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_setInteractionTraceEnabled  @ 0x00145ab4 ===== */
+
+void Java_dev_pulsar_home_VrEngineNative_setInteractionTraceEnabled
+               (undefined8 param_1,undefined8 param_2,char param_3)
+
+{
+  ulong uVar1;
+  long lVar2;
+  long lVar3;
+  undefined8 *puVar4;
+  undefined8 uVar5;
+  undefined8 *puVar6;
+  long lVar7;
+  ulong uVar8;
+  byte *pbVar9;
+  undefined8 *puVar10;
+  byte *pbVar11;
+  byte *pbVar12;
+  
+  lVar2 = ph::gEngine;
+  if (ph::gEngine == 0) {
+    return;
+  }
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  lVar3 = ph::gEngine;
+  *(bool *)(ph::gEngine + 0x3e58) = param_3 == '\x01';
+  if (param_3 == '\x01') goto LAB_00145c44;
+  puVar4 = *(undefined8 **)(lVar3 + 0x3e68);
+  puVar6 = *(undefined8 **)(lVar3 + 0x3e70);
+  if (puVar6 == puVar4) {
+    puVar6 = puVar4;
+  }
+  else {
+    uVar8 = *(ulong *)(lVar3 + 16000);
+    uVar1 = *(long *)(lVar3 + 0x3e88) + uVar8;
+    puVar10 = puVar4 + uVar8 / 0xaa;
+    pbVar9 = (byte *)*puVar10;
+    pbVar12 = pbVar9 + (uVar8 % 0xaa) * 0x18;
+    pbVar11 = (byte *)(puVar4[uVar1 / 0xaa] + (uVar1 % 0xaa) * 0x18);
+    if (pbVar12 != pbVar11) {
+      do {
+        if ((*pbVar12 & 1) != 0) {
+          operator_delete(*(void **)(pbVar12 + 0x10));
+          pbVar9 = (byte *)*puVar10;
+        }
+        pbVar12 = pbVar12 + 0x18;
+        if ((long)pbVar12 - (long)pbVar9 == 0xff0) {
+          puVar10 = puVar10 + 1;
+          pbVar9 = (byte *)*puVar10;
+          pbVar12 = pbVar9;
+        }
+      } while (pbVar12 != pbVar11);
+      puVar4 = *(undefined8 **)(lVar3 + 0x3e68);
+      puVar6 = *(undefined8 **)(lVar3 + 0x3e70);
+    }
+  }
+  *(undefined8 *)(lVar3 + 0x3e88) = 0;
+  lVar7 = (long)puVar6 - (long)puVar4;
+  while (uVar1 = lVar7 >> 3, 2 < uVar1) {
+    operator_delete((void *)*puVar4);
+    puVar4 = (undefined8 *)(*(long *)(lVar3 + 0x3e68) + 8);
+    *(undefined8 **)(lVar3 + 0x3e68) = puVar4;
+    lVar7 = *(long *)(lVar3 + 0x3e70) - (long)puVar4;
+  }
+  if (uVar1 == 1) {
+    uVar5 = 0x55;
+LAB_00145c34:
+    *(undefined8 *)(lVar3 + 16000) = uVar5;
+  }
+  else if (uVar1 == 2) {
+    uVar5 = 0xaa;
+    goto LAB_00145c34;
+  }
+  *(undefined8 *)(ph::gEngine + 0x3e94) = 0;
+LAB_00145c44:
+  std::__ndk1::mutex::unlock((mutex *)(lVar2 + 0x2f10));
+  return;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_setOptics  @ 0x001450c4 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_setOptics
                (float param_1,undefined4 param_2,undefined4 param_3,undefined8 param_4,
@@ -1287,8 +2405,9 @@ void Java_dev_pulsar_home_VrEngineNative_setOptics
   if (ph::gEngine == 0) {
     return;
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
   lVar2 = ph::gEngine;
+  *(undefined4 *)(ph::gEngine + 0x574) = param_3;
   fVar3 = 55.0;
   if (55.0 <= param_1) {
     fVar3 = param_1;
@@ -1297,19 +2416,18 @@ void Java_dev_pulsar_home_VrEngineNative_setOptics
   if (fVar3 <= 80.0) {
     fVar4 = fVar3;
   }
-  *(bool *)(ph::gEngine + 0xbc) = param_6 == '\x01';
-  *(bool *)(lVar2 + 0xbd) = param_7 == '\x01';
-  *(float *)(lVar2 + 0xac) = fVar4 * 0.001;
-  *(float *)(lVar2 + 0xb4) = (fVar4 + -64.0) * 0.0045;
-  *(undefined4 *)(lVar2 + 0xb8) = param_3;
-  *(undefined4 *)(lVar2 + 0x2d84) = param_2;
-  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+  *(bool *)(lVar2 + 0x57c) = param_6 == '\x01';
+  *(bool *)(lVar2 + 0x57d) = param_7 == '\x01';
+  *(float *)(lVar2 + 0x568) = fVar4 * 0.001;
+  *(float *)(lVar2 + 0x570) = (fVar4 + -64.0) * 0.0045;
+  *(undefined4 *)(lVar2 + 0x32d0) = param_2;
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_setPointerAngles  @ 0x00139c1c ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_setPointerAngles  @ 0x00145434 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_setPointerAngles(undefined4 param_1,undefined4 param_2)
 
@@ -1321,18 +2439,18 @@ void Java_dev_pulsar_home_VrEngineNative_setPointerAngles(undefined4 param_1,und
   if (ph::gEngine == 0) {
     return;
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
   lVar2 = ph::gEngine;
-  *(undefined4 *)(ph::gEngine + 0x2d8c) = param_1;
-  *(undefined4 *)(lVar2 + 0x2d90) = param_2;
-  *(undefined4 *)(lVar2 + 0x2db0) = 0;
-  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+  *(undefined4 *)(ph::gEngine + 0x32d8) = param_1;
+  *(undefined4 *)(lVar2 + 0x32dc) = param_2;
+  *(undefined8 *)(lVar2 + 0x32fc) = 0;
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_setPointerOptions  @ 0x00139c8c ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_setPointerOptions  @ 0x001454a8 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_setPointerOptions
                (undefined4 param_1,undefined8 param_2,undefined8 param_3,char param_4,char param_5,
@@ -1346,19 +2464,48 @@ void Java_dev_pulsar_home_VrEngineNative_setPointerOptions
   if (ph::gEngine == 0) {
     return;
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
   lVar2 = ph::gEngine;
-  *(bool *)(ph::gEngine + 0x2d96) = param_4 == '\x01';
-  *(bool *)(lVar2 + 0x2d97) = param_5 == '\x01';
-  *(bool *)(lVar2 + 0x2d98) = param_6 == '\x01';
-  *(undefined4 *)(lVar2 + 0x2d9c) = param_1;
-  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+  *(bool *)(ph::gEngine + 0x32e2) = param_4 == '\x01';
+  *(bool *)(lVar2 + 0x32e3) = param_5 == '\x01';
+  *(bool *)(lVar2 + 0x32e4) = param_6 == '\x01';
+  *(undefined4 *)(lVar2 + 0x32e8) = param_1;
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_setStabilization  @ 0x0013997c ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_setSharpness  @ 0x00145048 ===== */
+
+void Java_dev_pulsar_home_VrEngineNative_setSharpness(float param_1)
+
+{
+  long lVar1;
+  float fVar2;
+  float fVar3;
+  
+  lVar1 = ph::gEngine;
+  if (ph::gEngine == 0) {
+    return;
+  }
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  fVar2 = 0.0;
+  if (0.0 <= param_1) {
+    fVar2 = param_1;
+  }
+  fVar3 = 1.0;
+  if (fVar2 <= 1.0) {
+    fVar3 = fVar2;
+  }
+  *(float *)(ph::gEngine + 0x578) = fVar3;
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
+  return;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_setStabilization  @ 0x001451c8 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_setStabilization
                (undefined8 param_1,undefined8 param_2,char param_3)
@@ -1370,16 +2517,16 @@ void Java_dev_pulsar_home_VrEngineNative_setStabilization
   if (ph::gEngine == 0) {
     return;
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0xc0));
-  *(bool *)(lVar1 + 0x149) = param_3 == '\x01';
-  *(undefined1 *)(lVar1 + 0x148) = 0;
-  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0xc0));
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x580));
+  *(bool *)(lVar1 + 0x609) = param_3 == '\x01';
+  *(undefined1 *)(lVar1 + 0x608) = 0;
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x580));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_setTrackingOptions  @ 0x0013a020 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_setTrackingOptions  @ 0x001463ec ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_setTrackingOptions
                (undefined8 param_1,undefined8 param_2,char param_3,char param_4)
@@ -1392,17 +2539,17 @@ void Java_dev_pulsar_home_VrEngineNative_setTrackingOptions
   if (ph::gEngine == 0) {
     return;
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
   lVar2 = ph::gEngine;
-  *(bool *)(ph::gEngine + 0x2d95) = param_3 == '\x01';
-  *(bool *)(lVar2 + 0x2d94) = param_4 == '\x01';
-  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+  *(bool *)(ph::gEngine + 0x32e1) = param_3 == '\x01';
+  *(bool *)(lVar2 + 0x32e0) = param_4 == '\x01';
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_setWindowTexMatrix  @ 0x001395c4 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_setWindowTexMatrix  @ 0x00144cf4 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_setWindowTexMatrix
                (long *param_1,undefined8 param_2,uint param_3,long param_4,char param_5)
@@ -1415,20 +2562,47 @@ void Java_dev_pulsar_home_VrEngineNative_setWindowTexMatrix
   if ((4 < param_3) || (ph::gEngine == 0)) {
     return;
   }
-  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-                    /* try { // try from 00139618 to 0013965b has its CatchHandler @ 001396b0 */
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+                    /* try { // try from 00144d48 to 00144d8b has its CatchHandler @ 00144de0 */
   if ((param_4 != 0) && (iVar2 = (**(code **)(*param_1 + 0x558))(param_1,param_4), 0xf < iVar2)) {
     (**(code **)(*param_1 + 0x668))
-              (param_1,param_4,0,0x10,ph::gEngine + (ulong)param_3 * 0x40 + 0x2c44);
+              (param_1,param_4,0,0x10,ph::gEngine + (ulong)param_3 * 0x40 + 0x3190);
   }
-  *(bool *)(ph::gEngine + (ulong)param_3 * 0x5c + 0x2a79) = param_5 == '\x01';
-  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+  *(bool *)(ph::gEngine + (ulong)param_3 * 0x78 + 0x2f39) = param_5 == '\x01';
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
   return;
 }
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_setWindowUvCrop  @ 0x001397e0 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_setWindowTexSize  @ 0x00144fac ===== */
+
+void Java_dev_pulsar_home_VrEngineNative_setWindowTexSize
+               (undefined8 param_1,undefined8 param_2,uint param_3,int param_4,int param_5)
+
+{
+  long lVar1;
+  long lVar2;
+  
+  lVar1 = ph::gEngine;
+  if ((4 < param_3) || (ph::gEngine == 0)) {
+    return;
+  }
+  std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+  lVar2 = ph::gEngine;
+  if (0 < param_4) {
+    *(int *)(ph::gEngine + (ulong)param_3 * 0x78 + 0x2f40) = param_4;
+  }
+  if (0 < param_5) {
+    *(int *)(lVar2 + (ulong)param_3 * 0x78 + 0x2f44) = param_5;
+  }
+  std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
+  return;
+}
+
+
+
+/* ===== Java_dev_pulsar_home_VrEngineNative_setWindowUvCrop  @ 0x00144f10 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_setWindowUvCrop
                (undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
@@ -1440,13 +2614,13 @@ void Java_dev_pulsar_home_VrEngineNative_setWindowUvCrop
   
   lVar1 = ph::gEngine;
   if ((param_7 < 5) && (ph::gEngine != 0)) {
-    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2a50));
-    lVar2 = ph::gEngine + (ulong)param_7 * 0x5c;
-    *(undefined4 *)(lVar2 + 0x2ab8) = param_1;
-    *(undefined4 *)(lVar2 + 0x2abc) = param_2;
-    *(undefined4 *)(lVar2 + 0x2ac0) = param_3;
-    *(undefined4 *)(lVar2 + 0x2ac4) = param_4;
-    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2a50));
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x2f10));
+    lVar2 = ph::gEngine + (ulong)param_7 * 0x78;
+    *(undefined4 *)(lVar2 + 0x2f90) = param_1;
+    *(undefined4 *)(lVar2 + 0x2f94) = param_2;
+    *(undefined4 *)(lVar2 + 0x2f98) = param_3;
+    *(undefined4 *)(lVar2 + 0x2f9c) = param_4;
+    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x2f10));
     return;
   }
   return;
@@ -1454,7 +2628,7 @@ void Java_dev_pulsar_home_VrEngineNative_setWindowUvCrop
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_start6DofSlam  @ 0x0013a6f0 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_start6DofSlam  @ 0x001476c0 ===== */
 
 uint Java_dev_pulsar_home_VrEngineNative_start6DofSlam
                (long *param_1,undefined8 param_2,long param_3)
@@ -1470,10 +2644,10 @@ uint Java_dev_pulsar_home_VrEngineNative_start6DofSlam
     if (iVar1 == 0x27e0) {
       __s = operator_new(0x27e0);
       memset(__s,0,0x27e0);
-                    /* try { // try from 0013a764 to 0013a78b has its CatchHandler @ 0013a7b4 */
+                    /* try { // try from 00147734 to 0014775b has its CatchHandler @ 00147784 */
       (**(code **)(*param_1 + 0x640))(param_1,param_3,0,0x27e0,__s);
       uVar2 = ph::Pulsar6DofRuntime::startSlam
-                        ((Pulsar6DofRuntime *)(ph::gEngine + 0x1a8),__s,0x27e0);
+                        ((Pulsar6DofRuntime *)(ph::gEngine + 0x668),__s,0x27e0);
       uVar2 = uVar2 & 1;
       operator_delete(__s);
     }
@@ -1486,7 +2660,7 @@ uint Java_dev_pulsar_home_VrEngineNative_start6DofSlam
 
 
 
-/* ===== Java_dev_pulsar_home_VrEngineNative_stop6Dof  @ 0x0013aa18 ===== */
+/* ===== Java_dev_pulsar_home_VrEngineNative_stop6Dof  @ 0x001479e8 ===== */
 
 void Java_dev_pulsar_home_VrEngineNative_stop6Dof(void)
 
@@ -1497,20 +2671,20 @@ void Java_dev_pulsar_home_VrEngineNative_stop6Dof(void)
   
   lVar1 = ph::gEngine;
   if (ph::gEngine != 0) {
-    lVar2 = *(long *)(ph::gEngine + 0x1e8);
-    if ((lVar2 != 0) && (lVar3 = *(long *)(ph::gEngine + 0x1d8), lVar3 != 0)) {
-      if (*(char *)(ph::gEngine + 0x1a9) != '\0') {
+    lVar2 = *(long *)(ph::gEngine + 0x6a8);
+    if ((lVar2 != 0) && (lVar3 = *(long *)(ph::gEngine + 0x698), lVar3 != 0)) {
+      if (*(char *)(ph::gEngine + 0x669) != '\0') {
         (**(code **)(lVar3 + 0x50))();
-        (**(code **)(*(long *)(lVar1 + 0x1d8) + 0x58))(*(undefined8 *)(lVar1 + 0x1e8));
-        lVar3 = *(long *)(lVar1 + 0x1d8);
-        lVar2 = *(long *)(lVar1 + 0x1e8);
+        (**(code **)(*(long *)(lVar1 + 0x698) + 0x58))(*(undefined8 *)(lVar1 + 0x6a8));
+        lVar3 = *(long *)(lVar1 + 0x698);
+        lVar2 = *(long *)(lVar1 + 0x6a8);
       }
       (**(code **)(lVar3 + 0x28))(lVar2);
-      (**(code **)(*(long *)(lVar1 + 0x1d8) + 0xa8))();
-      *(undefined8 *)(lVar1 + 0x1e8) = 0;
+      (**(code **)(*(long *)(lVar1 + 0x698) + 0xa8))();
+      *(undefined8 *)(lVar1 + 0x6a8) = 0;
     }
-    *(undefined1 *)(lVar1 + 0x1a9) = 0;
-    *(undefined1 *)(lVar1 + 0x2a34) = 0;
+    *(undefined1 *)(lVar1 + 0x669) = 0;
+    *(undefined1 *)(lVar1 + 0x2ef4) = 0;
   }
   return;
 }

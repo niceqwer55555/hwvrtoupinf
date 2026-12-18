@@ -1,4 +1,4 @@
-name: 编译并发布 PULSAR Home APK + PC 串流工具
+name: 编译并发布 PULSAR Home + VR 追踪器 APK + PC 串流工具
 
 # 触发方式：
 # 1. 手动触发（推荐）：在 Actions 页面点 Run workflow
@@ -86,6 +86,17 @@ jobs:
           echo "path=$APK_NAME" >> "$GITHUB_OUTPUT"
           echo "已生成: $APK_NAME ($(du -h "$APK_NAME" | cut -f1))"
 
+          # VR 追踪器 APK（dev.pulsar.vr，UDP 28082 向 Home 推送 6DoF 头/手位姿）
+          VR_PATH=$(find pulsar-vr/build/outputs/apk/debug -name "*.apk" -type f | head -n 1)
+          if [ -z "$VR_PATH" ]; then
+            echo "错误：未找到 VR 追踪器 APK"
+            exit 1
+          fi
+          VR_NAME="PULSAR-VR-Tracker-$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S').apk"
+          cp "$VR_PATH" "$VR_NAME"
+          echo "vrpath=$VR_NAME" >> "$GITHUB_OUTPUT"
+          echo "已生成: $VR_NAME ($(du -h "$VR_NAME" | cut -f1))"
+
       - name: 生成时间戳 Tag
         id: tag
         run: |
@@ -99,27 +110,30 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.tag.outputs.tag }}
           APK: ${{ steps.apk.outputs.path }}
+          VRAPK: ${{ steps.apk.outputs.vrpath }}
           PCZIP: ${{ steps.pc.outputs.path }}
         run: |
           cat > release_notes.md <<'EOF'
-          ## 自动编译产物
+          ## 自动编译产物（新版逆向重建 v2）
 
-          - 由 GitHub Actions 工作流从源码自动编译
+          - 由 GitHub Actions 工作流从源码自动编译，对应官方更新版本
           - 内置华为 3.5.0.82 6DoF 运行时库（SHA-256 e0af3662... 校验通过）
-          - VR 注视停留点击：准星对准按钮约 0.85 秒自动触发（已在 HUD 修复反编译 hover bug + 增加准星圆点/进度环）
-          - 包名 dev.pulsar.home / arm64-v8a / debug 签名
+          - 官方已内置凝视点选：头控准星对准按钮约 1 秒自动触发（gazeMode + 进度环），并保留手柄控制器模型加载/按钮/摇杆/抓取 JNI
+          - 新增 dev.pulsar.vr 追踪器：USB UVC/IMU + 6DoF SLAM，通过本机 UDP 28082 向 Home 推送头/手位姿与控制器输入
+          - 包名 dev.pulsar.home (0.1.0-arm64) / dev.pulsar.vr (0.9) / arm64-v8a / debug 签名
 
           ### 附件
-          - `PULSAR-Home-*.apk` — VR 头显端
+          - `PULSAR-Home-*.apk` — VR 头显端（主程序，含手柄模型 HUD）
+          - `PULSAR-VR-Tracker-*.apk` — VR 追踪器 companion（6DoF 数据源）
           - `PULSAR-PC-Tool-*.zip` — PC 局域网桌面串流服务端（解压后按 README 运行，VR 端填此电脑 IP:19090）
 
-          > 6DoF 与串流功能需真机（VR 头显 + CV10 手柄 + 局域网 PC）实测。
+          > 6DoF、手柄与串流功能需真机（VR 头显 + CV10 手柄 + 局域网 PC）实测。
           EOF
           echo "" >> release_notes.md
           echo "触发方式: ${{ github.event_name }}　提交: ${{ github.sha }}" >> release_notes.md
-          gh release create "$TAG" "$APK" "$PCZIP" \
+          gh release create "$TAG" "$APK" "$VRAPK" "$PCZIP" \
             --repo "${{ github.repository }}" \
-            --title "PULSAR Home 自动编译 $TAG" \
+            --title "PULSAR Home + VR 自动编译 $TAG" \
             --notes-file release_notes.md
 
       - name: 输出发布结果

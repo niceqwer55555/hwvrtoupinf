@@ -1,4 +1,4 @@
-// Java_dev_pulsar_home_VrEngineNative_getImuDebug @ 0x0013a210
+// Java_dev_pulsar_home_VrEngineNative_getImuDebug @ 0x001465dc
 
 undefined8 Java_dev_pulsar_home_VrEngineNative_getImuDebug(long *param_1)
 
@@ -30,20 +30,20 @@ undefined8 Java_dev_pulsar_home_VrEngineNative_getImuDebug(long *param_1)
   uStack_64 = 0;
   local_70 = 0;
   if (ph::gEngine != 0) {
-    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0xc0));
-    local_70 = NEON_scvtf(*(undefined8 *)(ph::gEngine + 0x178),4);
-    fStack_68 = (float)*(int *)(ph::gEngine + 0x180);
-    local_4c = *(undefined4 *)(ph::gEngine + 0x19c);
-    uStack_5c = (undefined4)*(undefined8 *)(ph::gEngine + 0x18c);
-    uStack_58 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x18c) >> 0x20);
-    uStack_64 = (undefined4)*(undefined8 *)(ph::gEngine + 0x184);
-    local_60 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x184) >> 0x20);
-    uStack_54 = (undefined4)*(undefined8 *)(ph::gEngine + 0x194);
-    uStack_50 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x194) >> 0x20);
-    local_48 = CONCAT44((float)((ulong)*(undefined8 *)(ph::gEngine + 0x114) >> 0x20) / 0.017453292,
-                        (float)*(undefined8 *)(ph::gEngine + 0x114) / 0.017453292);
-    local_40 = *(float *)(ph::gEngine + 0x11c) / 0.017453292;
-    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0xc0));
+    std::__ndk1::mutex::lock((mutex *)(ph::gEngine + 0x580));
+    local_70 = NEON_scvtf(*(undefined8 *)(ph::gEngine + 0x638),4);
+    fStack_68 = (float)*(int *)(ph::gEngine + 0x640);
+    local_4c = *(undefined4 *)(ph::gEngine + 0x65c);
+    uStack_5c = (undefined4)*(undefined8 *)(ph::gEngine + 0x64c);
+    uStack_58 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x64c) >> 0x20);
+    uStack_64 = (undefined4)*(undefined8 *)(ph::gEngine + 0x644);
+    local_60 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x644) >> 0x20);
+    uStack_54 = (undefined4)*(undefined8 *)(ph::gEngine + 0x654);
+    uStack_50 = (undefined4)((ulong)*(undefined8 *)(ph::gEngine + 0x654) >> 0x20);
+    local_48 = CONCAT44((float)((ulong)*(undefined8 *)(ph::gEngine + 0x5d4) >> 0x20) / 0.017453292,
+                        (float)*(undefined8 *)(ph::gEngine + 0x5d4) / 0.017453292);
+    local_40 = *(float *)(ph::gEngine + 0x5dc) / 0.017453292;
+    std::__ndk1::mutex::unlock((mutex *)(lVar1 + 0x580));
   }
   uVar2 = (**(code **)(*param_1 + 0x5a8))(param_1,0xd);
   (**(code **)(*param_1 + 0x6a8))(param_1,uVar2,0,0xd,&local_70);

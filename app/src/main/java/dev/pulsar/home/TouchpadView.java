@@ -8,6 +8,9 @@ import android.view.MotionEvent;
 import android.view.View;
 /* loaded from: classes.dex */
 public final class TouchpadView extends View {
+    private static final long TAP_MAX_MS = 280;
+    private static final float TAP_SLOP_PX = 24.0f;
+    private int activePointerId;
     private final Paint bgPaint;
     private final Paint borderPaint;
     private final Paint dotPaint;
@@ -17,8 +20,11 @@ public final class TouchpadView extends View {
     private float lastX;
     private float lastY;
     private final Listener listener;
+    private boolean moved;
     private final RectF rect;
+    private boolean tapCancelled;
     private final Paint textPaint;
+    private float totalPathPx;
     private boolean touching;
 
     /* loaded from: classes.dex */
@@ -35,6 +41,7 @@ public final class TouchpadView extends View {
         this.textPaint = new Paint(1);
         this.dotPaint = new Paint(1);
         this.rect = new RectF();
+        this.activePointerId = -1;
         this.listener = listener;
         this.bgPaint.setColor(-15722458);
         this.borderPaint.setStyle(Paint.Style.STROKE);
@@ -61,6 +68,7 @@ public final class TouchpadView extends View {
     public boolean onTouchEvent(MotionEvent motionEvent) {
         switch (motionEvent.getActionMasked()) {
             case 0:
+                this.activePointerId = motionEvent.getPointerId(0);
                 float x = motionEvent.getX();
                 this.lastX = x;
                 this.downX = x;
@@ -68,32 +76,53 @@ public final class TouchpadView extends View {
                 this.lastY = y;
                 this.downY = y;
                 this.downTime = System.currentTimeMillis();
+                this.totalPathPx = 0.0f;
                 this.touching = true;
+                this.moved = false;
+                this.tapCancelled = false;
                 invalidate();
                 return true;
             case 1:
                 this.touching = false;
-                if (((float) Math.hypot(motionEvent.getX() - this.downX, motionEvent.getY() - this.downY)) < 28.0f && System.currentTimeMillis() - this.downTime < 280 && this.listener != null) {
+                this.activePointerId = -1;
+                if (!this.moved && !this.tapCancelled && System.currentTimeMillis() - this.downTime < TAP_MAX_MS && this.listener != null) {
                     this.listener.onTap();
                 }
                 invalidate();
                 return true;
             case 2:
-                float x2 = motionEvent.getX() - this.lastX;
-                float y2 = motionEvent.getY() - this.lastY;
-                this.lastX = motionEvent.getX();
-                this.lastY = motionEvent.getY();
-                if (this.listener != null) {
-                    this.listener.onAimDelta((-x2) * 0.14f, (-y2) * 0.14f);
+                int findPointerIndex = motionEvent.findPointerIndex(this.activePointerId);
+                if (findPointerIndex < 0) {
+                    return true;
+                }
+                float x2 = motionEvent.getX(findPointerIndex);
+                float y2 = motionEvent.getY(findPointerIndex);
+                float f = x2 - this.lastX;
+                float f2 = y2 - this.lastY;
+                this.lastX = x2;
+                this.lastY = y2;
+                this.totalPathPx += (float) Math.hypot(f, f2);
+                if (this.totalPathPx > TAP_SLOP_PX || Math.hypot(x2 - this.downX, y2 - this.downY) > 24.0d) {
+                    this.moved = true;
+                }
+                if (!this.tapCancelled && this.listener != null) {
+                    this.listener.onAimDelta((-f) * 0.14f, (-f2) * 0.14f);
                 }
                 invalidate();
                 return true;
             case 3:
                 this.touching = false;
+                this.moved = true;
+                this.tapCancelled = true;
+                this.activePointerId = -1;
                 invalidate();
                 return true;
+            case 4:
             default:
                 return super.onTouchEvent(motionEvent);
+            case 5:
+                this.tapCancelled = true;
+                return true;
         }
     }
 }

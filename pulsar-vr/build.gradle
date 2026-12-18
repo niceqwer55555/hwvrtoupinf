@@ -1,0 +1,40 @@
+// dev.pulsar.vr —— PULSAR 追踪/自检 companion 应用（逆向重建）
+// 通过 UDP 回环 28082 向 dev.pulsar.home 推送 6DoF 头/手位姿与控制器输入
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.pulsar.vr'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "dev.pulsar.vr"
+        minSdk 28
+        targetSdk 35
+        versionCode 9
+        versionName "0.9"
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'src/main/AndroidManifest.xml'
+            java.srcDirs = ['src/main/java']
+            assets.srcDirs = ['src/main/assets']
+            jniLibs.srcDirs = ['src/main/jniLibs']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// 说明：
+// 1. jniLibs/arm64-v8a 含 9 个 so：libpulsar.so（JNI 主库）+ 华为 6DoF/SLAM 运行时
+// 2. defpackage/R.java 为 jadx 产物占位；界面全部代码构建，不依赖资源 ID

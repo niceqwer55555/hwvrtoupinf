@@ -1,4 +1,4 @@
-// Java_dev_pulsar_home_VrEngineNative_load6DofRuntime @ 0x0013a550
+// Java_dev_pulsar_home_VrEngineNative_load6DofRuntime @ 0x00147520
 
 void Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
                (long *param_1,undefined8 param_2,long param_3)
@@ -14,9 +14,9 @@ void Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
   void *local_68;
   
   if ((param_3 == 0) || (ph::gEngine == 0)) {
-                    /* WARNING: Could not recover jumptable at 0x0013a618. Too many branches */
+                    /* WARNING: Could not recover jumptable at 0x001475e8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(*param_1 + 0x538))(param_1,&UNK_0011faaf);
+    (**(code **)(*param_1 + 0x538))(param_1,&UNK_00121236);
     return;
   }
   pcVar2 = (char *)(**(code **)(*param_1 + 0x548))(param_1,param_3,0);
@@ -34,7 +34,7 @@ void Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
   if (__n < 0x17) {
     __dest = (void *)((ulong)&local_78 | 1);
     local_78 = CONCAT71(local_78._1_7_,(char)((int)__n << 1));
-    if (__n == 0) goto LAB_0013a648;
+    if (__n == 0) goto LAB_00147618;
   }
   else {
     __dest = operator_new((__n | 0xf) + 1);
@@ -43,20 +43,20 @@ void Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
     local_68 = __dest;
   }
   memmove(__dest,__s,__n);
-LAB_0013a648:
+LAB_00147618:
   *(undefined1 *)((long)__dest + __n) = 0;
-                    /* try { // try from 0013a64c to 0013a657 has its CatchHandler @ 0013a6d4 */
+                    /* try { // try from 0014761c to 00147627 has its CatchHandler @ 001476a4 */
   ph::Pulsar6DofRuntime::loadLibraries
-            ((Pulsar6DofRuntime *)(lVar1 + 0x1a8),(basic_string *)&local_78);
+            ((Pulsar6DofRuntime *)(lVar1 + 0x668),(basic_string *)&local_78);
   if ((local_78 & 1) != 0) {
     operator_delete(local_68);
   }
   if (pcVar2 != (char *)0x0) {
     (**(code **)(*param_1 + 0x550))(param_1,param_3,pcVar2);
   }
-  lVar1 = ph::gEngine + 0x1b1;
-  if ((*(byte *)(ph::gEngine + 0x1b0) & 1) != 0) {
-    lVar1 = *(long *)(ph::gEngine + 0x1c0);
+  lVar1 = ph::gEngine + 0x671;
+  if ((*(byte *)(ph::gEngine + 0x670) & 1) != 0) {
+    lVar1 = *(long *)(ph::gEngine + 0x680);
   }
   (**(code **)(*param_1 + 0x538))(param_1,lVar1);
   return;

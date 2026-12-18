@@ -7,6 +7,7 @@ public final class HomePrefs {
     public static final float DEF_CENTER_SHIFT = 0.0f;
     public static final float DEF_CINEMA_DIM = 1.0f;
     public static final int DEF_CINEMA_LOCK_MODE = 0;
+    public static final String DEF_CINEMA_URL = "";
     public static final boolean DEF_DISTORTION = true;
     public static final boolean DEF_FORCE_PORTRAIT = false;
     public static final boolean DEF_GAZE_MODE = false;
@@ -24,12 +25,14 @@ public final class HomePrefs {
     public static final boolean DEF_SCREEN_INTERACT = false;
     public static final float DEF_SCREEN_PITCH = 0.0f;
     public static final float DEF_SCREEN_WIDTH = 2.4f;
+    public static final float DEF_SHARPNESS = 0.65f;
     public static final boolean DEF_STABILIZATION = true;
     public static final int DEF_STEREO_MODE = 1;
     public static final boolean DEF_SWAP_EYES = false;
     private static final String PREF_NAME = "pulsar_home_prefs";
     public float ipdMm = 64.0f;
     public float manualCenterShift = 0.0f;
+    public float sharpness = 0.65f;
     public boolean enableDistortion = true;
     public boolean stabilization = true;
     public float cinemaDim = 1.0f;
@@ -51,6 +54,7 @@ public final class HomePrefs {
     public boolean hz90Preferred = true;
     public String savedPcHost = DEF_PC_HOST;
     public int savedPcPort = DEF_PC_PORT;
+    public String savedCinemaUrl = DEF_CINEMA_URL;
 
     public static HomePrefs load(Context context) {
         HomePrefs homePrefs = new HomePrefs();
@@ -60,6 +64,7 @@ public final class HomePrefs {
         SharedPreferences sharedPreferences = context.getApplicationContext().getSharedPreferences(PREF_NAME, 0);
         homePrefs.ipdMm = clamp(sharedPreferences.getFloat("ipdMm", 64.0f), 55.0f, 80.0f);
         homePrefs.manualCenterShift = clamp(sharedPreferences.getFloat("manualCenterShift", 0.0f), -0.15f, 0.15f);
+        homePrefs.sharpness = clamp(sharedPreferences.getFloat("sharpness", 0.65f), 0.0f, 1.0f);
         homePrefs.enableDistortion = sharedPreferences.getBoolean("enableDistortion", true);
         homePrefs.stabilization = sharedPreferences.getBoolean("stabilization", true);
         homePrefs.cinemaDim = clamp(sharedPreferences.getFloat("cinemaDim", 1.0f), 0.08f, 1.0f);
@@ -81,6 +86,7 @@ public final class HomePrefs {
         homePrefs.hz90Preferred = sharedPreferences.getBoolean("hz90Preferred", true);
         homePrefs.savedPcHost = sharedPreferences.getString("savedPcHost", DEF_PC_HOST);
         homePrefs.savedPcPort = sharedPreferences.getInt("savedPcPort", DEF_PC_PORT);
+        homePrefs.savedCinemaUrl = sharedPreferences.getString("savedCinemaUrl", DEF_CINEMA_URL);
         return homePrefs;
     }
 
@@ -88,7 +94,7 @@ public final class HomePrefs {
         if (context == null || vrHostService == null) {
             return;
         }
-        context.getApplicationContext().getSharedPreferences(PREF_NAME, 0).edit().putFloat("ipdMm", vrHostService.ipdMm).putFloat("manualCenterShift", vrHostService.manualCenterShift).putBoolean("enableDistortion", vrHostService.enableDistortion).putBoolean("stabilization", vrHostService.stabilizationEnabled).putFloat("cinemaDim", vrHostService.cinemaDim).putFloat("screenDistance", vrHostService.screenDistance).putFloat("screenWidth", vrHostService.screenWidth).putFloat("screenCurvature", vrHostService.screenCurvature).putFloat("screenPitchDeg", vrHostService.screenPitchDeg).putInt("cinemaLockMode", vrHostService.cinemaLockMode).putBoolean("rollLock", vrHostService.rollLock).putFloat("predictLeadMs", vrHostService.predictLeadMs).putBoolean("forcePortrait", vrHostService.forcePortrait).putBoolean("phoneCrop169", vrHostService.phoneCrop169).putBoolean("phoneSwapEyes", vrHostService.phoneSwapEyes).putInt("cinemaStereoMode", vrHostService.cinemaStereoMode).putBoolean("cinemaSwapEyes", vrHostService.cinemaSwapEyes).putBoolean("requirePulsar", vrHostService.requirePulsar).putBoolean("gazeMode", vrHostService.gazeMode).putBoolean("screenInteract", vrHostService.screenInteract).putBoolean("hz90Preferred", vrHostService.hz90Preferred).putString("savedPcHost", vrHostService.savedPcHost).putInt("savedPcPort", vrHostService.savedPcPort).apply();
+        context.getApplicationContext().getSharedPreferences(PREF_NAME, 0).edit().putFloat("ipdMm", vrHostService.ipdMm).putFloat("manualCenterShift", vrHostService.manualCenterShift).putFloat("sharpness", vrHostService.sharpness).putBoolean("enableDistortion", vrHostService.enableDistortion).putBoolean("stabilization", vrHostService.stabilizationEnabled).putFloat("cinemaDim", vrHostService.cinemaDim).putFloat("screenDistance", vrHostService.screenDistance).putFloat("screenWidth", vrHostService.screenWidth).putFloat("screenCurvature", vrHostService.screenCurvature).putFloat("screenPitchDeg", vrHostService.screenPitchDeg).putInt("cinemaLockMode", vrHostService.cinemaLockMode).putBoolean("rollLock", vrHostService.rollLock).putFloat("predictLeadMs", vrHostService.predictLeadMs).putBoolean("forcePortrait", vrHostService.forcePortrait).putBoolean("phoneCrop169", vrHostService.phoneCrop169).putBoolean("phoneSwapEyes", vrHostService.phoneSwapEyes).putInt("cinemaStereoMode", vrHostService.cinemaStereoMode).putBoolean("cinemaSwapEyes", vrHostService.cinemaSwapEyes).putBoolean("requirePulsar", vrHostService.requirePulsar).putBoolean("gazeMode", vrHostService.gazeMode).putBoolean("screenInteract", vrHostService.screenInteract).putBoolean("hz90Preferred", vrHostService.hz90Preferred).putString("savedPcHost", vrHostService.savedPcHost).putInt("savedPcPort", vrHostService.savedPcPort).putString("savedCinemaUrl", vrHostService.savedCinemaUrl).apply();
     }
 
     public static void applyToService(HomePrefs homePrefs, VrHostService vrHostService) {
@@ -97,6 +103,7 @@ public final class HomePrefs {
         }
         vrHostService.ipdMm = homePrefs.ipdMm;
         vrHostService.manualCenterShift = homePrefs.manualCenterShift;
+        vrHostService.sharpness = homePrefs.sharpness;
         vrHostService.enableDistortion = homePrefs.enableDistortion;
         vrHostService.stabilizationEnabled = homePrefs.stabilization;
         vrHostService.cinemaDim = homePrefs.cinemaDim;
@@ -118,6 +125,7 @@ public final class HomePrefs {
         vrHostService.hz90Preferred = homePrefs.hz90Preferred;
         vrHostService.savedPcHost = homePrefs.savedPcHost;
         vrHostService.savedPcPort = homePrefs.savedPcPort;
+        vrHostService.savedCinemaUrl = homePrefs.savedCinemaUrl;
     }
 
     public static HomePrefs resetSpatialAndOptics(Context context, VrHostService vrHostService) {
@@ -125,6 +133,7 @@ public final class HomePrefs {
         if (vrHostService != null) {
             vrHostService.ipdMm = 64.0f;
             vrHostService.manualCenterShift = 0.0f;
+            vrHostService.sharpness = 0.65f;
             vrHostService.enableDistortion = true;
             vrHostService.stabilizationEnabled = true;
             vrHostService.cinemaDim = 1.0f;
@@ -140,7 +149,7 @@ public final class HomePrefs {
             return load(context);
         }
         if (context != null) {
-            context.getApplicationContext().getSharedPreferences(PREF_NAME, 0).edit().putFloat("ipdMm", 64.0f).putFloat("manualCenterShift", 0.0f).putBoolean("enableDistortion", true).putBoolean("stabilization", true).putFloat("cinemaDim", 1.0f).putFloat("screenDistance", 2.4f).putFloat("screenWidth", 2.4f).putFloat("screenCurvature", 0.35f).putFloat("screenPitchDeg", 0.0f).putInt("cinemaLockMode", 0).putBoolean("rollLock", true).putFloat("predictLeadMs", 20.0f).putBoolean("screenInteract", false).apply();
+            context.getApplicationContext().getSharedPreferences(PREF_NAME, 0).edit().putFloat("ipdMm", 64.0f).putFloat("manualCenterShift", 0.0f).putFloat("sharpness", 0.65f).putBoolean("enableDistortion", true).putBoolean("stabilization", true).putFloat("cinemaDim", 1.0f).putFloat("screenDistance", 2.4f).putFloat("screenWidth", 2.4f).putFloat("screenCurvature", 0.35f).putFloat("screenPitchDeg", 0.0f).putInt("cinemaLockMode", 0).putBoolean("rollLock", true).putFloat("predictLeadMs", 20.0f).putBoolean("screenInteract", false).apply();
         }
         return homePrefs;
     }

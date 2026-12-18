@@ -1,4 +1,4 @@
-// Java_dev_pulsar_home_VrEngineNative_feedCv10Hid @ 0x0013a144
+// Java_dev_pulsar_home_VrEngineNative_feedCv10Hid @ 0x00146510
 
 uint Java_dev_pulsar_home_VrEngineNative_feedCv10Hid
                (long *param_1,undefined8 param_2,long param_3,int param_4)
@@ -526,7 +526,7 @@ uint Java_dev_pulsar_home_VrEngineNative_feedCv10Hid
       local_230[0x1f6] = '\0';
       local_230[0x1f7] = '\0';
       (**(code **)(*param_1 + 0x640))(param_1,param_3,0,param_4,local_230);
-      uVar1 = ph::ImuFusion::feedCv10Hid60((ImuFusion *)(ph::gEngine + 0xc0),local_230,param_4);
+      uVar1 = ph::ImuFusion::feedCv10Hid60((ImuFusion *)(ph::gEngine + 0x580),local_230,param_4);
       uVar1 = uVar1 & 1;
     }
   }

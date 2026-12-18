@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "PULSAR-Home"
 include ':app'
+include ':pulsar-vr'

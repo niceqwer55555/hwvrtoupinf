@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -21,6 +22,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Display;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -37,11 +40,15 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import dev.pulsar.home.MainActivity;
 import dev.pulsar.home.TouchpadView;
 import dev.pulsar.home.VrHostService;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 /* loaded from: classes.dex */
@@ -53,19 +60,24 @@ public final class MainActivity extends Activity {
     private static final int BTN_STROKE = -13876893;
     private static final int CARD_BG = -15656146;
     private static final int CARD_STROKE = -14404014;
+    private static final String CAT_IMMERSIVE_HMD = "org.khronos.openxr.intent.category.IMMERSIVE_HMD";
+    private static final String CAT_OCULUS_VR = "com.oculus.intent.category.VR";
     private static final int OK_BG = -15649234;
     private static final int OK_STROKE = -13773656;
     private static final int REQ_APK_82 = 103;
-    private static final int REQ_CAMERA_PERM = 104;
     private static final int REQ_CINEMA_FILE = 102;
     private static final int REQ_MEDIA_PROJ = 101;
+    private static final int REQ_SUBTITLE_FILE = 105;
     private static final int TEXT_HI = -1248513;
     private static final int TEXT_LO = -7100738;
     private static final int WARN_BG = -12899566;
     private static final int WARN_STROKE = -673726;
+    private EditText appSearchEdit;
+    private LinearLayout appWallListBox;
     private Button authAccBtn;
     private TextView authHeaderBadge;
     private Button authUsbBtn;
+    private CheckBox cbCtrlModelPreview;
     private CheckBox cbDim;
     private CheckBox cbDist;
     private CheckBox cbGazeMode;
@@ -77,10 +89,13 @@ public final class MainActivity extends Activity {
     private CheckBox cbScreenInteract;
     private CheckBox cbStab;
     private CheckBox cbSwapEyes;
+    private TextView cinemaProgressView;
+    private EditText cinemaUrlEdit;
     private CheckBox debugEnableCheck;
     private TextView debugFilesView;
     private TextView debugLogView;
     private TextView lockModeHintView;
+    private TextView modelStatusView;
     private EditText pcIpEdit;
     private boolean previewActive;
     private FrameLayout previewBox;
@@ -90,6 +105,7 @@ public final class MainActivity extends Activity {
     private SliderBinding slIpd;
     private SliderBinding slPitch;
     private SliderBinding slPredict;
+    private SliderBinding slSharp;
     private SliderBinding slShift;
     private SliderBinding slWidth;
     private TextView statusView;
@@ -99,6 +115,8 @@ public final class MainActivity extends Activity {
     private final Button[] tabButtons = new Button[5];
     private final Button[] lockModeButtons = new Button[3];
     private final Button[] phone3dButtons = new Button[8];
+    private final Button[] cinema3dButtons = new Button[8];
+    private final List<AppEntry> allAppEntries = new ArrayList();
     private float ptrYaw = 0.0f;
     private float ptrPitch = 0.0f;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
@@ -108,6 +126,7 @@ public final class MainActivity extends Activity {
             VrHostService vrHostService = VrHostService.getInstance();
             if (vrHostService != null && MainActivity.this.statusView != null) {
                 MainActivity.this.statusView.setText(vrHostService.getStatusSummary());
+                MainActivity.this.updateCinemaProgressBanner(vrHostService);
             }
             MainActivity.this.updateAuthBadges();
             MainActivity.this.uiHandler.postDelayed(this, 800L);
@@ -119,7 +138,7 @@ public final class MainActivity extends Activity {
             if (MainActivity.ACTION_USB_PERM.equals(intent.getAction())) {
                 boolean booleanExtra = intent.getBooleanExtra("permission", false);
                 DebugLogger.log("USB", "USB permission broadcast granted=" + booleanExtra);
-                MainActivity.this.runSvc(new MainActivity$$ExternalSyntheticLambda46());
+                MainActivity.this.runSvc(new MainActivity$$ExternalSyntheticLambda49());
                 MainActivity.this.updateAuthBadges();
                 MainActivity.this.toast(booleanExtra ? "CV10 USB 已授权，已开启头显追踪" : "CV10 USB 授权被拒绝");
             }
@@ -150,6 +169,22 @@ public final class MainActivity extends Activity {
         String format(int i);
     }
 
+    /* JADX INFO: Access modifiers changed from: private */
+    /* loaded from: classes.dex */
+    public static final class AppEntry {
+        final ComponentName component;
+        final boolean immersiveVr;
+        final String label;
+        final String pkg;
+
+        AppEntry(ComponentName componentName, String str, String str2, boolean z) {
+            this.component = componentName;
+            this.pkg = str;
+            this.label = str2;
+            this.immersiveVr = z;
+        }
+    }
+
     @Override // android.app.Activity
     protected void onCreate(Bundle bundle) {
         View[] viewArr;
@@ -161,10 +196,10 @@ public final class MainActivity extends Activity {
         final int dp = dp(14);
         final int dp2 = dp(10);
         linearLayout.setPadding(dp, dp(28), dp, dp2);
-        linearLayout.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda48
+        linearLayout.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda51
             @Override // android.view.View.OnApplyWindowInsetsListener
             public final WindowInsets onApplyWindowInsets(View view, WindowInsets windowInsets) {
-                return MainActivity.this.m64lambda$onCreate$0$devpulsarhomeMainActivity(dp2, dp, view, windowInsets);
+                return MainActivity.this.m78lambda$onCreate$0$devpulsarhomeMainActivity(dp2, dp, view, windowInsets);
             }
         });
         IntentFilter intentFilter = new IntentFilter(ACTION_USB_PERM);
@@ -201,10 +236,10 @@ public final class MainActivity extends Activity {
             button.setPadding(dp(2), dp(6), dp(2), dp(6));
             button.setMinimumHeight(dp(36));
             button.setMinHeight(dp(36));
-            button.setOnClickListener(new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda49
+            button.setOnClickListener(new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda52
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.m65lambda$onCreate$1$devpulsarhomeMainActivity(iF, view);
+                    MainActivity.this.m79lambda$onCreate$1$devpulsarhomeMainActivity(iF, view);
                 }
             });
             this.tabButtons[i] = button;
@@ -229,14 +264,14 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$onCreate$0$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ WindowInsets m64lambda$onCreate$0$devpulsarhomeMainActivity(int i, int i2, View view, WindowInsets windowInsets) {
+    public /* synthetic */ WindowInsets m78lambda$onCreate$0$devpulsarhomeMainActivity(int i, int i2, View view, WindowInsets windowInsets) {
         view.setPadding(i2, Math.max(dp(14), windowInsets.getSystemWindowInsetTop() + dp(8)), i2, Math.max(i, windowInsets.getSystemWindowInsetBottom() + dp(6)));
         return windowInsets;
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$onCreate$1$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m65lambda$onCreate$1$devpulsarhomeMainActivity(int i, View view) {
+    public /* synthetic */ void m79lambda$onCreate$1$devpulsarhomeMainActivity(int i, View view) {
         selectTab(i);
     }
 
@@ -279,10 +314,10 @@ public final class MainActivity extends Activity {
         super.onResume();
         VrHostService vrHostService = VrHostService.getInstance();
         if (vrHostService != null) {
-            vrHostService.setStatusListener(new VrHostService.StatusListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda77
+            vrHostService.setStatusListener(new VrHostService.StatusListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda79
                 @Override // dev.pulsar.home.VrHostService.StatusListener
                 public final void onStatusChanged(String str) {
-                    MainActivity.this.m66lambda$onResume$2$devpulsarhomeMainActivity(str);
+                    MainActivity.this.m80lambda$onResume$2$devpulsarhomeMainActivity(str);
                 }
             });
             vrHostService.setUiBridge(new VrHostService.HostUiBridge() { // from class: dev.pulsar.home.MainActivity.3
@@ -296,7 +331,11 @@ public final class MainActivity extends Activity {
                     MainActivity.this.openPicker(MainActivity.REQ_CINEMA_FILE, "video/*");
                 }
             });
-            vrHostService.refreshUsbTracking();
+            if (vrHostService.isSuspendedForImmersive()) {
+                vrHostService.resumeFromImmersiveApp();
+            } else {
+                vrHostService.ensureUsbTrackingAlive();
+            }
         }
         syncControlsFromPrefs(HomePrefs.load(this));
         updateAuthBadges();
@@ -306,7 +345,7 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$onResume$2$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m66lambda$onResume$2$devpulsarhomeMainActivity(String str) {
+    public /* synthetic */ void m80lambda$onResume$2$devpulsarhomeMainActivity(String str) {
         this.statusView.setText(str);
     }
 
@@ -354,7 +393,7 @@ public final class MainActivity extends Activity {
         View primaryBtn = primaryBtn("▶ 开启巨幕投屏（看 B站 / YouTube / 抖音）", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda1
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m37lambda$buildHomeTab$3$devpulsarhomeMainActivity(view);
+                MainActivity.this.m45lambda$buildHomeTab$3$devpulsarhomeMainActivity(view);
             }
         });
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
@@ -364,13 +403,13 @@ public final class MainActivity extends Activity {
         row.addView(btn("◎ 视角回中", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda12
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m42lambda$buildHomeTab$4$devpulsarhomeMainActivity(view);
+                MainActivity.this.m50lambda$buildHomeTab$4$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
         row.addView(btn("☰ 显隐眼镜菜单", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda23
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m52lambda$buildHomeTab$6$devpulsarhomeMainActivity(view);
+                MainActivity.this.m61lambda$buildHomeTab$6$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
         card.addView(row);
@@ -379,13 +418,13 @@ public final class MainActivity extends Activity {
         String[] strArr = {"空间悬停 3DoF", "云台柔跟(防晕)", "绝对锁屏 0DoF"};
         for (int i = 0; i < 3; i++) {
             final int iF = i;
-            View btn = btn(strArr[i], new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda25
+            Button btn = btn(strArr[i], new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda27
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.m53lambda$buildHomeTab$8$devpulsarhomeMainActivity(iF, view);
+                    MainActivity.this.m63lambda$buildHomeTab$8$devpulsarhomeMainActivity(iF, view);
                 }
             });
-            this.lockModeButtons[i] = (Button) btn;
+            this.lockModeButtons[i] = btn;
             row2.addView(btn, weightLp());
         }
         card.addView(row2);
@@ -405,16 +444,16 @@ public final class MainActivity extends Activity {
         layoutParams2.setMargins(dp(2), 0, 0, dp(6));
         card2.addView(this.authHeaderBadge, layoutParams2);
         LinearLayout row3 = row();
-        this.authUsbBtn = btn("授权 CV10 USB 追踪", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda26
+        this.authUsbBtn = btn("授权 CV10 USB 追踪", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda28
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m54lambda$buildHomeTab$9$devpulsarhomeMainActivity(view);
+                MainActivity.this.m64lambda$buildHomeTab$9$devpulsarhomeMainActivity(view);
             }
         });
-        this.authAccBtn = btn("无障碍/悬浮窗(可选)", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda27
+        this.authAccBtn = btn("无障碍/悬浮窗(可选)", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda29
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m29lambda$buildHomeTab$10$devpulsarhomeMainActivity(view);
+                MainActivity.this.m37lambda$buildHomeTab$10$devpulsarhomeMainActivity(view);
             }
         });
         row3.addView(this.authUsbBtn, weightLp());
@@ -428,20 +467,7 @@ public final class MainActivity extends Activity {
         card2.addView(textView);
         linearLayout.addView(card2);
         LinearLayout card3 = card("③ 屏幕大小与观影习惯（自动记忆）", "调到自己最舒服的大小和距离即可，下次打开自动恢复");
-        this.slWidth = slider("屏幕大小 (1.2–4.5 m)", 12, 45, Math.round(load.screenWidth * 10.0f), new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda28
-            @Override // dev.pulsar.home.MainActivity.ValueFormatter
-            public final String format(int i2) {
-                String format;
-                format = String.format(Locale.ROOT, "%.1f m", Float.valueOf(i2 / 10.0f));
-                return format;
-            }
-        }, new IntConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda29
-            @Override // dev.pulsar.home.MainActivity.IntConsumer
-            public final void accept(int i2) {
-                MainActivity.this.m30lambda$buildHomeTab$13$devpulsarhomeMainActivity(i2);
-            }
-        });
-        this.slDist = slider("屏幕距离 (1.2–5.0 m)", 12, 50, Math.round(load.screenDistance * 10.0f), new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda30
+        this.slWidth = slider("屏幕大小 (1.2–4.5 m)", 12, 45, Math.round(load.screenWidth * 10.0f), new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda30
             @Override // dev.pulsar.home.MainActivity.ValueFormatter
             public final String format(int i2) {
                 String format;
@@ -451,7 +477,20 @@ public final class MainActivity extends Activity {
         }, new IntConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda31
             @Override // dev.pulsar.home.MainActivity.IntConsumer
             public final void accept(int i2) {
-                MainActivity.this.m31lambda$buildHomeTab$16$devpulsarhomeMainActivity(i2);
+                MainActivity.this.m38lambda$buildHomeTab$13$devpulsarhomeMainActivity(i2);
+            }
+        });
+        this.slDist = slider("屏幕距离 (1.2–5.0 m)", 12, 50, Math.round(load.screenDistance * 10.0f), new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda32
+            @Override // dev.pulsar.home.MainActivity.ValueFormatter
+            public final String format(int i2) {
+                String format;
+                format = String.format(Locale.ROOT, "%.1f m", Float.valueOf(i2 / 10.0f));
+                return format;
+            }
+        }, new IntConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda33
+            @Override // dev.pulsar.home.MainActivity.IntConsumer
+            public final void accept(int i2) {
+                MainActivity.this.m39lambda$buildHomeTab$16$devpulsarhomeMainActivity(i2);
             }
         });
         this.slCurve = slider("屏幕曲率 (0–80%)", 0, 80, Math.round(load.screenCurvature * 100.0f), new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda2
@@ -462,7 +501,7 @@ public final class MainActivity extends Activity {
         }, new IntConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda3
             @Override // dev.pulsar.home.MainActivity.IntConsumer
             public final void accept(int i2) {
-                MainActivity.this.m32lambda$buildHomeTab$19$devpulsarhomeMainActivity(i2);
+                MainActivity.this.m40lambda$buildHomeTab$19$devpulsarhomeMainActivity(i2);
             }
         });
         this.slPitch = slider("躺卧仰角 (-15°..+75°)", 0, 90, Math.round(load.screenPitchDeg) + 15, new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda4
@@ -473,7 +512,7 @@ public final class MainActivity extends Activity {
         }, new IntConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda5
             @Override // dev.pulsar.home.MainActivity.IntConsumer
             public final void accept(int i2) {
-                MainActivity.this.m33lambda$buildHomeTab$22$devpulsarhomeMainActivity(i2);
+                MainActivity.this.m41lambda$buildHomeTab$22$devpulsarhomeMainActivity(i2);
             }
         });
         this.slIpd = slider("瞳距 IPD (55–80 mm)", 55, 80, Math.round(load.ipdMm), new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda6
@@ -484,7 +523,7 @@ public final class MainActivity extends Activity {
         }, new IntConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda7
             @Override // dev.pulsar.home.MainActivity.IntConsumer
             public final void accept(int i2) {
-                MainActivity.this.m34lambda$buildHomeTab$25$devpulsarhomeMainActivity(i2);
+                MainActivity.this.m42lambda$buildHomeTab$25$devpulsarhomeMainActivity(i2);
             }
         });
         card3.addView(this.slWidth.view);
@@ -496,29 +535,29 @@ public final class MainActivity extends Activity {
         this.cbRollLock = check("水平防歪头(锁翻滚)", load.rollLock, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda8
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m35lambda$buildHomeTab$27$devpulsarhomeMainActivity(z);
+                MainActivity.this.m43lambda$buildHomeTab$27$devpulsarhomeMainActivity(z);
             }
         });
         this.cbDim = check("影院压暗环境", load.cinemaDim < 0.5f, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda9
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m36lambda$buildHomeTab$29$devpulsarhomeMainActivity(z);
+                MainActivity.this.m44lambda$buildHomeTab$29$devpulsarhomeMainActivity(z);
             }
         });
         row4.addView(this.cbRollLock, weightLp());
         row4.addView(this.cbDim, weightLp());
         card3.addView(row4);
         LinearLayout row5 = row();
-        this.cbGazeMode = check("头控凝视点菜单", load.gazeMode, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda10
+        this.cbGazeMode = check("头控凝视点击(盯1秒·仅3DoF)", load.gazeMode, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda10
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m38lambda$buildHomeTab$31$devpulsarhomeMainActivity(z);
+                MainActivity.this.m46lambda$buildHomeTab$31$devpulsarhomeMainActivity(z);
             }
         });
         this.cbScreenInteract = check("画面可点(2.5s自动隐)", load.screenInteract, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda11
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m39lambda$buildHomeTab$33$devpulsarhomeMainActivity(z);
+                MainActivity.this.m47lambda$buildHomeTab$33$devpulsarhomeMainActivity(z);
             }
         });
         row5.addView(this.cbGazeMode, weightLp());
@@ -536,10 +575,10 @@ public final class MainActivity extends Activity {
         }, new IntConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda14
             @Override // dev.pulsar.home.MainActivity.IntConsumer
             public final void accept(int i2) {
-                MainActivity.this.m40lambda$buildHomeTab$36$devpulsarhomeMainActivity(i2);
+                MainActivity.this.m48lambda$buildHomeTab$36$devpulsarhomeMainActivity(i2);
             }
         });
-        this.slPredict = slider("3DoF 预测延迟补偿 (0–32 ms)", 0, 32, Math.round(load.predictLeadMs), new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda15
+        this.slSharp = slider("FSR 画面锐度 (0–100%)", 0, 100, Math.round(load.sharpness * 100.0f), new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda15
             @Override // dev.pulsar.home.MainActivity.ValueFormatter
             public final String format(int i2) {
                 return MainActivity.lambda$buildHomeTab$37(i2);
@@ -547,32 +586,44 @@ public final class MainActivity extends Activity {
         }, new IntConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda16
             @Override // dev.pulsar.home.MainActivity.IntConsumer
             public final void accept(int i2) {
-                MainActivity.this.m41lambda$buildHomeTab$39$devpulsarhomeMainActivity(i2);
+                MainActivity.this.m49lambda$buildHomeTab$39$devpulsarhomeMainActivity(i2);
+            }
+        });
+        this.slPredict = slider("3DoF 预测延迟补偿 (0–32 ms)", 0, 32, Math.round(load.predictLeadMs), new ValueFormatter() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda17
+            @Override // dev.pulsar.home.MainActivity.ValueFormatter
+            public final String format(int i2) {
+                return MainActivity.lambda$buildHomeTab$40(i2);
+            }
+        }, new IntConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda18
+            @Override // dev.pulsar.home.MainActivity.IntConsumer
+            public final void accept(int i2) {
+                MainActivity.this.m51lambda$buildHomeTab$42$devpulsarhomeMainActivity(i2);
             }
         });
         linearLayout2.addView(this.slShift.view);
+        linearLayout2.addView(this.slSharp.view);
         linearLayout2.addView(this.slPredict.view);
         LinearLayout row6 = row();
-        this.cbDist = check("CV10 畸变校正", load.enableDistortion, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda17
+        this.cbDist = check("CV10 畸变校正", load.enableDistortion, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda19
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m43lambda$buildHomeTab$41$devpulsarhomeMainActivity(z);
+                MainActivity.this.m52lambda$buildHomeTab$44$devpulsarhomeMainActivity(z);
             }
         });
-        this.cbStab = check("3DoF 预测防抖", load.stabilization, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda18
+        this.cbStab = check("3DoF 预测防抖", load.stabilization, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda20
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m44lambda$buildHomeTab$43$devpulsarhomeMainActivity(z);
+                MainActivity.this.m53lambda$buildHomeTab$46$devpulsarhomeMainActivity(z);
             }
         });
         row6.addView(this.cbDist, weightLp());
         row6.addView(this.cbStab, weightLp());
         linearLayout2.addView(row6);
         LinearLayout row7 = row();
-        row7.addView(btn("↺ 恢复默认空间与光学参数", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda19
+        row7.addView(btn("↺ 恢复默认空间与光学参数", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda21
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m45lambda$buildHomeTab$44$devpulsarhomeMainActivity(view);
+                MainActivity.this.m54lambda$buildHomeTab$47$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
         linearLayout2.addView(row7);
@@ -585,31 +636,31 @@ public final class MainActivity extends Activity {
         linearLayout3.setVisibility(8);
         linearLayout3.setPadding(0, dp(4), 0, 0);
         LinearLayout row8 = row();
-        row8.addView(btn("切换 CV10 90Hz 模式", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda20
+        row8.addView(btn("切换 CV10 90Hz 模式", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda22
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m47lambda$buildHomeTab$46$devpulsarhomeMainActivity(view);
+                MainActivity.this.m56lambda$buildHomeTab$49$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        row8.addView(btn("无眼镜单屏 VR 预览", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda21
+        row8.addView(btn("无眼镜单屏 VR 预览", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda24
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m48lambda$buildHomeTab$47$devpulsarhomeMainActivity(view);
+                MainActivity.this.m58lambda$buildHomeTab$50$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
         linearLayout3.addView(row8);
         LinearLayout row9 = row();
-        row9.addView(btn("一键启动 PULSAR 6DoF", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda22
+        row9.addView(btn("打开 PULSAR（前台启动 6DoF）", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda25
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m49lambda$buildHomeTab$48$devpulsarhomeMainActivity(view);
+                MainActivity.this.m59lambda$buildHomeTab$51$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
         linearLayout3.addView(row9);
-        this.cbRequirePulsar = check("严格依赖 PULSAR 6DoF（无套件请勿勾选）", load.requirePulsar, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda24
+        this.cbRequirePulsar = check("严格依赖 PULSAR 6DoF（无套件请勿勾选）", load.requirePulsar, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda26
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m51lambda$buildHomeTab$50$devpulsarhomeMainActivity(z);
+                MainActivity.this.m60lambda$buildHomeTab$53$devpulsarhomeMainActivity(z);
             }
         });
         linearLayout3.addView(this.cbRequirePulsar);
@@ -623,75 +674,83 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$3$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m37lambda$buildHomeTab$3$devpulsarhomeMainActivity(View view) {
+    public /* synthetic */ void m45lambda$buildHomeTab$3$devpulsarhomeMainActivity(View view) {
         requestProjection();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$4$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m42lambda$buildHomeTab$4$devpulsarhomeMainActivity(View view) {
+    public /* synthetic */ void m50lambda$buildHomeTab$4$devpulsarhomeMainActivity(View view) {
         VrEngineNative.recenter();
         toast("已把屏幕回正到正前方");
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$5$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m50lambda$buildHomeTab$5$devpulsarhomeMainActivity(VrHostService vrHostService) {
+    public /* synthetic */ void m57lambda$buildHomeTab$5$devpulsarhomeMainActivity(VrHostService vrHostService) {
         vrHostService.toggleHud();
         toast("已切换眼镜内悬浮菜单");
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$6$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m52lambda$buildHomeTab$6$devpulsarhomeMainActivity(View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda47
+    public /* synthetic */ void m61lambda$buildHomeTab$6$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda50
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
-                MainActivity.this.m50lambda$buildHomeTab$5$devpulsarhomeMainActivity(vrHostService);
+                MainActivity.this.m57lambda$buildHomeTab$5$devpulsarhomeMainActivity(vrHostService);
             }
         });
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildHomeTab$7(int i, VrHostService vrHostService) {
-        vrHostService.cinemaLockMode = i;
-        vrHostService.saveSettings();
-    }
-
-    /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$8$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m53lambda$buildHomeTab$8$devpulsarhomeMainActivity(final int i, View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda38
+    public /* synthetic */ void m63lambda$buildHomeTab$8$devpulsarhomeMainActivity(final int i, View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda39
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
-                MainActivity.lambda$buildHomeTab$7(i, vrHostService);
+                MainActivity.this.m62lambda$buildHomeTab$7$devpulsarhomeMainActivity(i, vrHostService);
             }
         });
         updateLockModeButtons(i);
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildHomeTab$7$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m62lambda$buildHomeTab$7$devpulsarhomeMainActivity(int i, VrHostService vrHostService) {
+        if (vrHostService.setCinemaLockModeUser(i)) {
+            if (this.cbRequirePulsar != null) {
+                this.syncingUi = true;
+                this.cbRequirePulsar.setChecked(false);
+                this.syncingUi = false;
+            }
+            toast("未连接 PULSAR，已自动切回 CV10 3DoF/云台追踪");
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$9$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m54lambda$buildHomeTab$9$devpulsarhomeMainActivity(View view) {
+    public /* synthetic */ void m64lambda$buildHomeTab$9$devpulsarhomeMainActivity(View view) {
         requestUsbAndCamera();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$10$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m29lambda$buildHomeTab$10$devpulsarhomeMainActivity(View view) {
+    public /* synthetic */ void m37lambda$buildHomeTab$10$devpulsarhomeMainActivity(View view) {
         openSystemPermissions();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     public static /* synthetic */ void lambda$buildHomeTab$12(int i, VrHostService vrHostService) {
         vrHostService.screenWidth = i / 10.0f;
+        VrEngineNative.resetWindowScales();
         vrHostService.saveSettings();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$13$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m30lambda$buildHomeTab$13$devpulsarhomeMainActivity(final int i) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda78
+    public /* synthetic */ void m38lambda$buildHomeTab$13$devpulsarhomeMainActivity(final int i) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda80
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$12(i, vrHostService);
@@ -707,8 +766,8 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$16$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m31lambda$buildHomeTab$16$devpulsarhomeMainActivity(final int i) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda73
+    public /* synthetic */ void m39lambda$buildHomeTab$16$devpulsarhomeMainActivity(final int i) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda74
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$15(i, vrHostService);
@@ -729,8 +788,8 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$19$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m32lambda$buildHomeTab$19$devpulsarhomeMainActivity(final int i) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda53
+    public /* synthetic */ void m40lambda$buildHomeTab$19$devpulsarhomeMainActivity(final int i) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda56
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$18(i, vrHostService);
@@ -741,7 +800,7 @@ public final class MainActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: package-private */
     public static /* synthetic */ String lambda$buildHomeTab$20(int i) {
         int i2 = i - 15;
-        return (i2 >= 0 ? "+" : "") + i2 + "°";
+        return (i2 >= 0 ? "+" : HomePrefs.DEF_CINEMA_URL) + i2 + "°";
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
@@ -752,8 +811,8 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$22$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m33lambda$buildHomeTab$22$devpulsarhomeMainActivity(final int i) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda72
+    public /* synthetic */ void m41lambda$buildHomeTab$22$devpulsarhomeMainActivity(final int i) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda73
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$21(i, vrHostService);
@@ -774,8 +833,8 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$25$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m34lambda$buildHomeTab$25$devpulsarhomeMainActivity(final int i) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda92
+    public /* synthetic */ void m42lambda$buildHomeTab$25$devpulsarhomeMainActivity(final int i) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda101
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$24(i, vrHostService);
@@ -791,8 +850,8 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$27$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m35lambda$buildHomeTab$27$devpulsarhomeMainActivity(final boolean z) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda60
+    public /* synthetic */ void m43lambda$buildHomeTab$27$devpulsarhomeMainActivity(final boolean z) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda66
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$26(z, vrHostService);
@@ -808,7 +867,7 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$29$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m36lambda$buildHomeTab$29$devpulsarhomeMainActivity(final boolean z) {
+    public /* synthetic */ void m44lambda$buildHomeTab$29$devpulsarhomeMainActivity(final boolean z) {
         runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda0
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
@@ -825,8 +884,8 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$31$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m38lambda$buildHomeTab$31$devpulsarhomeMainActivity(final boolean z) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda58
+    public /* synthetic */ void m46lambda$buildHomeTab$31$devpulsarhomeMainActivity(final boolean z) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda65
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$30(z, vrHostService);
@@ -842,8 +901,8 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$33$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m39lambda$buildHomeTab$33$devpulsarhomeMainActivity(final boolean z) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda76
+    public /* synthetic */ void m47lambda$buildHomeTab$33$devpulsarhomeMainActivity(final boolean z) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda78
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$32(z, vrHostService);
@@ -854,7 +913,7 @@ public final class MainActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: package-private */
     public static /* synthetic */ String lambda$buildHomeTab$34(int i) {
         int i2 = i - 15;
-        return (i2 >= 0 ? "+" : "") + i2 + "%";
+        return (i2 >= 0 ? "+" : HomePrefs.DEF_CINEMA_URL) + i2 + "%";
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
@@ -865,8 +924,8 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$36$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m40lambda$buildHomeTab$36$devpulsarhomeMainActivity(final int i) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda80
+    public /* synthetic */ void m48lambda$buildHomeTab$36$devpulsarhomeMainActivity(final int i) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda84
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$35(i, vrHostService);
@@ -876,19 +935,19 @@ public final class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     public static /* synthetic */ String lambda$buildHomeTab$37(int i) {
-        return i + " ms";
+        return i == 0 ? "关闭" : i + "%";
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     public static /* synthetic */ void lambda$buildHomeTab$38(int i, VrHostService vrHostService) {
-        vrHostService.predictLeadMs = i;
+        vrHostService.sharpness = i / 100.0f;
         vrHostService.saveSettings();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$39$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m41lambda$buildHomeTab$39$devpulsarhomeMainActivity(final int i) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda32
+    public /* synthetic */ void m49lambda$buildHomeTab$39$devpulsarhomeMainActivity(final int i) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda36
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildHomeTab$38(i, vrHostService);
@@ -897,89 +956,109 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildHomeTab$40(boolean z, VrHostService vrHostService) {
+    public static /* synthetic */ String lambda$buildHomeTab$40(int i) {
+        return i + " ms";
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static /* synthetic */ void lambda$buildHomeTab$41(int i, VrHostService vrHostService) {
+        vrHostService.predictLeadMs = i;
+        vrHostService.saveSettings();
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildHomeTab$42$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m51lambda$buildHomeTab$42$devpulsarhomeMainActivity(final int i) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda58
+            @Override // dev.pulsar.home.MainActivity.SvcOp
+            public final void run(VrHostService vrHostService) {
+                MainActivity.lambda$buildHomeTab$41(i, vrHostService);
+            }
+        });
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static /* synthetic */ void lambda$buildHomeTab$43(boolean z, VrHostService vrHostService) {
         vrHostService.enableDistortion = z;
         vrHostService.saveSettings();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildHomeTab$41$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m43lambda$buildHomeTab$41$devpulsarhomeMainActivity(final boolean z) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda105
+    /* renamed from: lambda$buildHomeTab$44$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m52lambda$buildHomeTab$44$devpulsarhomeMainActivity(final boolean z) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda89
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
-                MainActivity.lambda$buildHomeTab$40(z, vrHostService);
+                MainActivity.lambda$buildHomeTab$43(z, vrHostService);
             }
         });
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildHomeTab$42(boolean z, VrHostService vrHostService) {
+    public static /* synthetic */ void lambda$buildHomeTab$45(boolean z, VrHostService vrHostService) {
         vrHostService.stabilizationEnabled = z;
         vrHostService.saveSettings();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildHomeTab$43$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m44lambda$buildHomeTab$43$devpulsarhomeMainActivity(final boolean z) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda103
-            @Override // dev.pulsar.home.MainActivity.SvcOp
-            public final void run(VrHostService vrHostService) {
-                MainActivity.lambda$buildHomeTab$42(z, vrHostService);
-            }
-        });
-    }
-
-    /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildHomeTab$44$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m45lambda$buildHomeTab$44$devpulsarhomeMainActivity(View view) {
-        confirmResetDefaults();
-    }
-
-    /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildHomeTab$45$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m46lambda$buildHomeTab$45$devpulsarhomeMainActivity(VrHostService vrHostService) {
-        toast(vrHostService.sendPcMode90Hz());
-    }
-
-    /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$46$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m47lambda$buildHomeTab$46$devpulsarhomeMainActivity(View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda57
+    public /* synthetic */ void m53lambda$buildHomeTab$46$devpulsarhomeMainActivity(final boolean z) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda83
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
-                MainActivity.this.m46lambda$buildHomeTab$45$devpulsarhomeMainActivity(vrHostService);
+                MainActivity.lambda$buildHomeTab$45(z, vrHostService);
             }
         });
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$47$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m48lambda$buildHomeTab$47$devpulsarhomeMainActivity(View view) {
-        togglePreview();
+    public /* synthetic */ void m54lambda$buildHomeTab$47$devpulsarhomeMainActivity(View view) {
+        confirmResetDefaults();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildHomeTab$48$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m49lambda$buildHomeTab$48$devpulsarhomeMainActivity(View view) {
-        if (!PulsarPoseClient.launchPulsarBridge(this)) {
-            toast("未安装 PULSAR (dev.pulsar.vr)，不影响单独使用 3DoF");
-        }
+    public /* synthetic */ void m55lambda$buildHomeTab$48$devpulsarhomeMainActivity(VrHostService vrHostService) {
+        toast(vrHostService.sendPcMode90Hz());
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildHomeTab$49(boolean z, VrHostService vrHostService) {
+    /* renamed from: lambda$buildHomeTab$49$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m56lambda$buildHomeTab$49$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda53
+            @Override // dev.pulsar.home.MainActivity.SvcOp
+            public final void run(VrHostService vrHostService) {
+                MainActivity.this.m55lambda$buildHomeTab$48$devpulsarhomeMainActivity(vrHostService);
+            }
+        });
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildHomeTab$50$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m58lambda$buildHomeTab$50$devpulsarhomeMainActivity(View view) {
+        togglePreview();
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildHomeTab$51$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m59lambda$buildHomeTab$51$devpulsarhomeMainActivity(View view) {
+        toast(PulsarPoseClient.launchPulsarBridgeDetailed(this).userMessage);
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static /* synthetic */ void lambda$buildHomeTab$52(boolean z, VrHostService vrHostService) {
         vrHostService.requirePulsar = z;
         vrHostService.saveSettings();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildHomeTab$50$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m51lambda$buildHomeTab$50$devpulsarhomeMainActivity(final boolean z) {
+    /* renamed from: lambda$buildHomeTab$53$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m60lambda$buildHomeTab$53$devpulsarhomeMainActivity(final boolean z) {
         runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda75
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
-                MainActivity.lambda$buildHomeTab$49(z, vrHostService);
+                MainActivity.lambda$buildHomeTab$52(z, vrHostService);
             }
         });
     }
@@ -996,10 +1075,10 @@ public final class MainActivity extends Activity {
         int i = 0;
         while (i < 8) {
             final int iF = i;
-            Button btn = btn(strArr[i], new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda61
+            Button btn = btn(strArr[i], new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda67
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.m6lambda$buildAppWallTab$52$devpulsarhomeMainActivity(iF, strArr, view);
+                    MainActivity.this.m8lambda$buildAppWallTab$55$devpulsarhomeMainActivity(iF, strArr, view);
                 }
             });
             this.phone3dButtons[i] = btn;
@@ -1010,16 +1089,16 @@ public final class MainActivity extends Activity {
         card.addView(row);
         card.addView(row2);
         LinearLayout row3 = row();
-        this.cbPhoneCrop169 = check("16:9 去黑边对位(推荐)", load.phoneCrop169, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda62
+        this.cbPhoneCrop169 = check("16:9 去黑边对位(推荐)", load.phoneCrop169, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda68
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m7lambda$buildAppWallTab$54$devpulsarhomeMainActivity(z);
+                MainActivity.this.m9lambda$buildAppWallTab$57$devpulsarhomeMainActivity(z);
             }
         });
-        this.cbPhoneSwapEyes = check("投屏左右眼互换", load.phoneSwapEyes, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda63
+        this.cbPhoneSwapEyes = check("投屏左右眼互换", load.phoneSwapEyes, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda69
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m8lambda$buildAppWallTab$56$devpulsarhomeMainActivity(z);
+                MainActivity.this.m10lambda$buildAppWallTab$59$devpulsarhomeMainActivity(z);
             }
         });
         row3.addView(this.cbPhoneCrop169, weightLp());
@@ -1027,65 +1106,64 @@ public final class MainActivity extends Activity {
         card.addView(row3);
         linearLayout.addView(card);
         LinearLayout row4 = row();
-        row4.addView(primaryBtn("▶ 开启投屏并拉入 App", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda64
+        row4.addView(primaryBtn("▶ 开启投屏并拉入 App", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda70
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m9lambda$buildAppWallTab$57$devpulsarhomeMainActivity(view);
+                MainActivity.this.m11lambda$buildAppWallTab$60$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        this.cbPort = check("9:16 竖屏(抖音)", load.forcePortrait, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda65
+        this.cbPort = check("9:16 竖屏(抖音)", load.forcePortrait, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda71
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m10lambda$buildAppWallTab$59$devpulsarhomeMainActivity(z);
+                MainActivity.this.m12lambda$buildAppWallTab$62$devpulsarhomeMainActivity(z);
             }
         });
         row4.addView(this.cbPort, weightLp());
         linearLayout.addView(row4);
-        ScrollView scrollView = new ScrollView(this);
-        LinearLayout linearLayout2 = new LinearLayout(this);
-        linearLayout2.setOrientation(1);
-        final PackageManager packageManager = getPackageManager();
-        LinearLayout linearLayout3 = null;
-        Intent intent = new Intent("android.intent.action.MAIN", (Uri) null);
-        intent.addCategory("android.intent.category.LAUNCHER");
-        List<ResolveInfo> queryIntentActivities = packageManager.queryIntentActivities(intent, 0);
-        final String[] strArr2 = {"com.google.android.youtube", "tv.danmaku.bilibilihd", "tv.danmaku.bili", "com.ss.android.ugc.aweme", "com.tencent.mm", "com.xingin.xhs", "com.qiyi.video", "com.youku.phone", "com.android.chrome"};
-        Collections.sort(queryIntentActivities, new Comparator() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda66
-            @Override // java.util.Comparator
-            public final int compare(Object obj, Object obj2) {
-                return MainActivity.lambda$buildAppWallTab$60(strArr2, packageManager, (ResolveInfo) obj, (ResolveInfo) obj2);
+        this.appSearchEdit = new EditText(this);
+        this.appSearchEdit.setHint("搜索手机 App 或 [VR] 沉浸应用（如 Thru3D / Wolvic / 抖音）...");
+        this.appSearchEdit.setTextColor(TEXT_HI);
+        this.appSearchEdit.setHintTextColor(TEXT_LO);
+        this.appSearchEdit.setTextSize(12.0f);
+        this.appSearchEdit.setSingleLine(true);
+        this.appSearchEdit.setBackground(pillBg(-15919836, BTN_STROKE, 8));
+        this.appSearchEdit.setPadding(dp(10), dp(7), dp(10), dp(7));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.setMargins(dp(2), dp(4), dp(2), dp(4));
+        linearLayout.addView(this.appSearchEdit, layoutParams);
+        this.appSearchEdit.addTextChangedListener(new TextWatcher() { // from class: dev.pulsar.home.MainActivity.4
+            @Override // android.text.TextWatcher
+            public void beforeTextChanged(CharSequence charSequence, int i2, int i3, int i4) {
+            }
+
+            @Override // android.text.TextWatcher
+            public void onTextChanged(CharSequence charSequence, int i2, int i3, int i4) {
+                MainActivity.this.renderAppWallList(charSequence != null ? charSequence.toString() : HomePrefs.DEF_CINEMA_URL);
+            }
+
+            @Override // android.text.TextWatcher
+            public void afterTextChanged(Editable editable) {
             }
         });
-        int i2 = 0;
-        for (ResolveInfo resolveInfo : queryIntentActivities) {
-            final String str = resolveInfo.activityInfo.packageName;
-            if (!str.equals(getPackageName())) {
-                final String charSequence = resolveInfo.loadLabel(packageManager).toString();
-                if (i2 % 2 == 0) {
-                    linearLayout3 = row();
-                    linearLayout2.addView(linearLayout3);
-                }
-                linearLayout3.addView(btn(charSequence, new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda67
-                    @Override // android.view.View.OnClickListener
-                    public final void onClick(View view) {
-                        MainActivity.this.m11lambda$buildAppWallTab$61$devpulsarhomeMainActivity(str, charSequence, view);
-                    }
-                }), weightLp());
-                i2++;
-                if (i2 >= 60) {
-                    break;
-                }
-            }
-        }
-        scrollView.addView(linearLayout2);
+        ScrollView scrollView = new ScrollView(this);
+        this.appWallListBox = new LinearLayout(this);
+        this.appWallListBox.setOrientation(1);
+        TextView textView = new TextView(this);
+        textView.setText("正在后台扫描已安装的普通应用与 OpenXR 沉浸 VR 应用...");
+        textView.setTextColor(TEXT_LO);
+        textView.setTextSize(12.0f);
+        textView.setPadding(dp(8), dp(12), dp(8), dp(12));
+        this.appWallListBox.addView(textView);
+        scrollView.addView(this.appWallListBox);
         linearLayout.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
+        loadAppWallAsync();
         return linearLayout;
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildAppWallTab$52$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m6lambda$buildAppWallTab$52$devpulsarhomeMainActivity(final int i, String[] strArr, View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda79
+    /* renamed from: lambda$buildAppWallTab$55$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m8lambda$buildAppWallTab$55$devpulsarhomeMainActivity(final int i, String[] strArr, View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda72
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 vrHostService.phoneStereoMode = i;
@@ -1096,55 +1174,32 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildAppWallTab$53(boolean z, VrHostService vrHostService) {
+    public static /* synthetic */ void lambda$buildAppWallTab$56(boolean z, VrHostService vrHostService) {
         vrHostService.phoneCrop169 = z;
         vrHostService.saveSettings();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildAppWallTab$54$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m7lambda$buildAppWallTab$54$devpulsarhomeMainActivity(final boolean z) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda68
-            @Override // dev.pulsar.home.MainActivity.SvcOp
-            public final void run(VrHostService vrHostService) {
-                MainActivity.lambda$buildAppWallTab$53(z, vrHostService);
-            }
-        });
-    }
-
-    /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildAppWallTab$55(boolean z, VrHostService vrHostService) {
-        vrHostService.phoneSwapEyes = z;
-        vrHostService.saveSettings();
-    }
-
-    /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildAppWallTab$56$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m8lambda$buildAppWallTab$56$devpulsarhomeMainActivity(final boolean z) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda55
-            @Override // dev.pulsar.home.MainActivity.SvcOp
-            public final void run(VrHostService vrHostService) {
-                MainActivity.lambda$buildAppWallTab$55(z, vrHostService);
-            }
-        });
-    }
-
-    /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildAppWallTab$57$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m9lambda$buildAppWallTab$57$devpulsarhomeMainActivity(View view) {
-        requestProjection();
+    public /* synthetic */ void m9lambda$buildAppWallTab$57$devpulsarhomeMainActivity(final boolean z) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda117
+            @Override // dev.pulsar.home.MainActivity.SvcOp
+            public final void run(VrHostService vrHostService) {
+                MainActivity.lambda$buildAppWallTab$56(z, vrHostService);
+            }
+        });
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     public static /* synthetic */ void lambda$buildAppWallTab$58(boolean z, VrHostService vrHostService) {
-        vrHostService.forcePortrait = z;
+        vrHostService.phoneSwapEyes = z;
         vrHostService.saveSettings();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* renamed from: lambda$buildAppWallTab$59$dev-pulsar-home-MainActivity  reason: not valid java name */
     public /* synthetic */ void m10lambda$buildAppWallTab$59$devpulsarhomeMainActivity(final boolean z) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda54
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda60
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 MainActivity.lambda$buildAppWallTab$58(z, vrHostService);
@@ -1153,34 +1208,229 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ int lambda$buildAppWallTab$60(String[] strArr, PackageManager packageManager, ResolveInfo resolveInfo, ResolveInfo resolveInfo2) {
-        int rankOf = rankOf(resolveInfo.activityInfo.packageName, strArr);
-        int rankOf2 = rankOf(resolveInfo2.activityInfo.packageName, strArr);
-        return rankOf != rankOf2 ? Integer.compare(rankOf, rankOf2) : resolveInfo.loadLabel(packageManager).toString().compareToIgnoreCase(resolveInfo2.loadLabel(packageManager).toString());
+    /* renamed from: lambda$buildAppWallTab$60$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m11lambda$buildAppWallTab$60$devpulsarhomeMainActivity(View view) {
+        requestProjection();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildAppWallTab$61$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m11lambda$buildAppWallTab$61$devpulsarhomeMainActivity(String str, String str2, View view) {
-        launchPhoneAppInSpace(str, str2);
+    public static /* synthetic */ void lambda$buildAppWallTab$61(boolean z, VrHostService vrHostService) {
+        vrHostService.forcePortrait = z;
+        vrHostService.saveSettings();
     }
 
-    private void launchPhoneAppInSpace(String str, String str2) {
-        final boolean z = str.contains("aweme") || str.contains("xhs") || str.contains("gifmaker");
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda37
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildAppWallTab$62$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m12lambda$buildAppWallTab$62$devpulsarhomeMainActivity(final boolean z) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda85
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
-                vrHostService.forcePortrait = z;
+                MainActivity.lambda$buildAppWallTab$61(z, vrHostService);
             }
         });
-        Intent launchIntentForPackage = getPackageManager().getLaunchIntentForPackage(str);
-        if (launchIntentForPackage != null) {
-            launchIntentForPackage.addFlags(268435456);
-            startActivity(launchIntentForPackage);
-            toast("已在空间打开 " + str2 + (z ? " (9:16 竖屏)" : ""));
+    }
+
+    private void loadAppWallAsync() {
+        new Thread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda55
+            @Override // java.lang.Runnable
+            public final void run() {
+                MainActivity.this.m72lambda$loadAppWallAsync$65$devpulsarhomeMainActivity();
+            }
+        }, "AppWallScan").start();
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$loadAppWallAsync$65$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m72lambda$loadAppWallAsync$65$devpulsarhomeMainActivity() {
+        PackageManager packageManager = getPackageManager();
+        String packageName = getPackageName();
+        HashSet hashSet = new HashSet();
+        String[] strArr = {"org.khronos.openxr.OpenXRRuntimeService", "org.khronos.openxr.OpenXRBrokerService"};
+        for (int i = 0; i < 2; i++) {
+            try {
+                for (ResolveInfo resolveInfo : packageManager.queryIntentServices(new Intent(strArr[i]), 0)) {
+                    if (resolveInfo.serviceInfo != null) {
+                        hashSet.add(resolveInfo.serviceInfo.packageName);
+                    }
+                }
+            } catch (Throwable th) {
+            }
+        }
+        LinkedHashMap linkedHashMap = new LinkedHashMap();
+        String[] strArr2 = {CAT_IMMERSIVE_HMD, CAT_OCULUS_VR};
+        for (int i2 = 0; i2 < 2; i2++) {
+            String str = strArr2[i2];
+            try {
+                Intent intent = new Intent("android.intent.action.MAIN", (Uri) null);
+                intent.addCategory(str);
+                for (ResolveInfo resolveInfo2 : packageManager.queryIntentActivities(intent, 0)) {
+                    if (resolveInfo2.activityInfo != null) {
+                        String str2 = resolveInfo2.activityInfo.packageName;
+                        if (!packageName.equals(str2)) {
+                            ComponentName componentName = new ComponentName(str2, resolveInfo2.activityInfo.name);
+                            String flattenToShortString = componentName.flattenToShortString();
+                            if (!linkedHashMap.containsKey(flattenToShortString)) {
+                                CharSequence loadLabel = resolveInfo2.loadLabel(packageManager);
+                                linkedHashMap.put(flattenToShortString, new AppEntry(componentName, str2, loadLabel != null ? loadLabel.toString().trim() : str2, true));
+                            }
+                        }
+                    }
+                }
+            } catch (Throwable th2) {
+            }
+        }
+        Intent intent2 = new Intent("android.intent.action.MAIN", (Uri) null);
+        intent2.addCategory("android.intent.category.LAUNCHER");
+        for (ResolveInfo resolveInfo3 : packageManager.queryIntentActivities(intent2, 0)) {
+            if (resolveInfo3.activityInfo != null) {
+                String str3 = resolveInfo3.activityInfo.packageName;
+                if (!packageName.equals(str3) && !hashSet.contains(str3)) {
+                    ComponentName componentName2 = new ComponentName(str3, resolveInfo3.activityInfo.name);
+                    String flattenToShortString2 = componentName2.flattenToShortString();
+                    if (!linkedHashMap.containsKey(flattenToShortString2)) {
+                        CharSequence loadLabel2 = resolveInfo3.loadLabel(packageManager);
+                        linkedHashMap.put(flattenToShortString2, new AppEntry(componentName2, str3, loadLabel2 != null ? loadLabel2.toString().trim() : str3, false));
+                    }
+                }
+            }
+        }
+        final ArrayList arrayList = new ArrayList(linkedHashMap.values());
+        final String[] strArr3 = {"com.google.android.youtube", "tv.danmaku.bilibilihd", "tv.danmaku.bili", "com.ss.android.ugc.aweme", "com.tencent.mm", "com.xingin.xhs", "com.qiyi.video", "com.youku.phone", "com.android.chrome"};
+        Collections.sort(arrayList, new Comparator() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda81
+            @Override // java.util.Comparator
+            public final int compare(Object obj, Object obj2) {
+                return MainActivity.lambda$loadAppWallAsync$63(strArr3, (MainActivity.AppEntry) obj, (MainActivity.AppEntry) obj2);
+            }
+        });
+        runOnUiThread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda82
+            @Override // java.lang.Runnable
+            public final void run() {
+                MainActivity.this.m71lambda$loadAppWallAsync$64$devpulsarhomeMainActivity(arrayList);
+            }
+        });
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static /* synthetic */ int lambda$loadAppWallAsync$63(String[] strArr, AppEntry appEntry, AppEntry appEntry2) {
+        if (appEntry.immersiveVr != appEntry2.immersiveVr) {
+            return appEntry.immersiveVr ? -1 : 1;
+        }
+        int rankOf = rankOf(appEntry.pkg, strArr);
+        int rankOf2 = rankOf(appEntry2.pkg, strArr);
+        return rankOf != rankOf2 ? Integer.compare(rankOf, rankOf2) : appEntry.label.compareToIgnoreCase(appEntry2.label);
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$loadAppWallAsync$64$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m71lambda$loadAppWallAsync$64$devpulsarhomeMainActivity(List list) {
+        this.allAppEntries.clear();
+        this.allAppEntries.addAll(list);
+        renderAppWallList(this.appSearchEdit != null ? this.appSearchEdit.getText().toString() : HomePrefs.DEF_CINEMA_URL);
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void renderAppWallList(String str) {
+        if (this.appWallListBox == null) {
             return;
         }
-        toast("无法启动 " + str2);
+        this.appWallListBox.removeAllViews();
+        String lowerCase = str != null ? str.trim().toLowerCase(Locale.ROOT) : HomePrefs.DEF_CINEMA_URL;
+        LinearLayout linearLayout = null;
+        int i = 0;
+        for (final AppEntry appEntry : this.allAppEntries) {
+            if (!lowerCase.isEmpty()) {
+                if (!(appEntry.label.toLowerCase(Locale.ROOT).contains(lowerCase) || appEntry.pkg.toLowerCase(Locale.ROOT).contains(lowerCase) || (appEntry.immersiveVr && ("vr".equals(lowerCase) || "openxr".equals(lowerCase))))) {
+                }
+            }
+            if (i % 2 == 0) {
+                linearLayout = row();
+                this.appWallListBox.addView(linearLayout);
+            }
+            Button btn = btn(appEntry.immersiveVr ? "🥽 [VR] " + appEntry.label : appEntry.label, new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda61
+                @Override // android.view.View.OnClickListener
+                public final void onClick(View view) {
+                    MainActivity.this.m81lambda$renderAppWallList$66$devpulsarhomeMainActivity(appEntry, view);
+                }
+            });
+            if (appEntry.immersiveVr) {
+                btn.setTextColor(-8718888);
+                btn.setBackground(pillBg(OK_BG, OK_STROKE, 10));
+            }
+            linearLayout.addView(btn, weightLp());
+            i++;
+        }
+        if (i == 0) {
+            TextView textView = new TextView(this);
+            textView.setText(this.allAppEntries.isEmpty() ? "未找到可启动应用" : "无匹配结果，请换个关键词");
+            textView.setTextColor(TEXT_LO);
+            textView.setTextSize(12.0f);
+            textView.setPadding(dp(8), dp(12), dp(8), dp(12));
+            this.appWallListBox.addView(textView);
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$renderAppWallList$66$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m81lambda$renderAppWallList$66$devpulsarhomeMainActivity(AppEntry appEntry, View view) {
+        launchAppEntry(appEntry);
+    }
+
+    private void launchAppEntry(AppEntry appEntry) {
+        if (appEntry.immersiveVr) {
+            VrHostService vrHostService = VrHostService.getInstance();
+            if (vrHostService != null) {
+                vrHostService.suspendForImmersiveApp(appEntry.label);
+            }
+            try {
+                Intent intent = new Intent("android.intent.action.MAIN");
+                intent.addCategory(CAT_IMMERSIVE_HMD);
+                intent.setComponent(appEntry.component);
+                intent.addFlags(268435456);
+                startActivity(intent);
+                toast("已让出外屏并启动沉浸 VR 应用: " + appEntry.label);
+                return;
+            } catch (Throwable th) {
+                try {
+                    Intent intent2 = new Intent("android.intent.action.MAIN");
+                    intent2.setComponent(appEntry.component);
+                    intent2.addFlags(268435456);
+                    startActivity(intent2);
+                    toast("已让出外屏并启动沉浸 VR 应用: " + appEntry.label);
+                    return;
+                } catch (Throwable th2) {
+                    if (vrHostService != null) {
+                        vrHostService.resumeFromImmersiveApp();
+                    }
+                    DebugLogger.log("HANDOFF", "Immersive launch failed (" + appEntry.component + "): " + th2);
+                    toast("启动沉浸应用失败，已恢复 VR Home: " + th2.getMessage());
+                    return;
+                }
+            }
+        }
+        final boolean z = appEntry.pkg.contains("aweme") || appEntry.pkg.contains("xhs") || appEntry.pkg.contains("gifmaker");
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda47
+            @Override // dev.pulsar.home.MainActivity.SvcOp
+            public final void run(VrHostService vrHostService2) {
+                vrHostService2.forcePortrait = z;
+            }
+        });
+        try {
+            Intent intent3 = new Intent("android.intent.action.MAIN");
+            intent3.addCategory("android.intent.category.LAUNCHER");
+            intent3.setComponent(appEntry.component);
+            intent3.addFlags(268435456);
+            startActivity(intent3);
+            toast("已在空间打开 " + appEntry.label + (z ? " (9:16 竖屏)" : HomePrefs.DEF_CINEMA_URL));
+        } catch (Throwable th3) {
+            Intent launchIntentForPackage = getPackageManager().getLaunchIntentForPackage(appEntry.pkg);
+            if (launchIntentForPackage != null) {
+                launchIntentForPackage.addFlags(268435456);
+                startActivity(launchIntentForPackage);
+                toast("已在空间打开 " + appEntry.label + (z ? " (9:16 竖屏)" : HomePrefs.DEF_CINEMA_URL));
+                return;
+            }
+            toast("无法启动 " + appEntry.label);
+        }
     }
 
     private View buildCinemaPcTab() {
@@ -1190,63 +1440,111 @@ public final class MainActivity extends Activity {
         int i = 0;
         linearLayout.setPadding(0, dp(8), 0, dp(16));
         HomePrefs load = HomePrefs.load(this);
-        LinearLayout card = card("本地 3D / VR 视频播放器", "播放手机本地下载的 3D 电影（看 YouTube/B站请切「投屏/3D」页）");
+        LinearLayout card = card("本地 / NAS 3D 影院播放器", "自动识别文件名 3D 格式与断点续播（看 YouTube/B站请切「投屏/3D」页）");
+        this.cinemaProgressView = new TextView(this);
+        this.cinemaProgressView.setText("待机 · 可选择本地视频或输入局域网/NAS HTTP 链接");
+        this.cinemaProgressView.setTextColor(ACCENT);
+        this.cinemaProgressView.setTextSize(11.0f);
+        this.cinemaProgressView.setPadding(dp(4), 0, dp(4), dp(6));
+        card.addView(this.cinemaProgressView);
         LinearLayout row = row();
-        row.addView(primaryBtn("📂 选择本地 3D 视频", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda93
+        row.addView(primaryBtn("📂 选择本地 3D 视频", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda102
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m12lambda$buildCinemaPcTab$63$devpulsarhomeMainActivity(view);
+                MainActivity.this.m13lambda$buildCinemaPcTab$68$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        row.addView(btn("退出影院", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda94
+        row.addView(btn("退出影院", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda106
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m13lambda$buildCinemaPcTab$64$devpulsarhomeMainActivity(view);
+                MainActivity.this.m14lambda$buildCinemaPcTab$69$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
         card.addView(row);
         LinearLayout row2 = row();
-        row2.addView(btn("播放 / 暂停", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda95
+        row2.addView(btn("播放 / 暂停", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda107
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m14lambda$buildCinemaPcTab$66$devpulsarhomeMainActivity(view);
+                MainActivity.this.m15lambda$buildCinemaPcTab$71$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        row2.addView(btn("快退 15s", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda96
+        row2.addView(btn("快退 15s", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda108
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m15lambda$buildCinemaPcTab$68$devpulsarhomeMainActivity(view);
+                MainActivity.this.m16lambda$buildCinemaPcTab$73$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        row2.addView(btn("快进 15s", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda97
+        row2.addView(btn("快进 15s", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda109
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m16lambda$buildCinemaPcTab$70$devpulsarhomeMainActivity(view);
+                MainActivity.this.m17lambda$buildCinemaPcTab$75$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
         card.addView(row2);
-        final String[] strArr = {"2D", "左右半宽", "左右全宽", "上下半高", "上下全高", "VR180", "VR360", "360上下3D"};
         LinearLayout row3 = row();
+        row3.addView(btn("切换音轨", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda110
+            @Override // android.view.View.OnClickListener
+            public final void onClick(View view) {
+                MainActivity.this.m19lambda$buildCinemaPcTab$77$devpulsarhomeMainActivity(view);
+            }
+        }), weightLp());
+        row3.addView(btn("加载 .srt 字幕", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda111
+            @Override // android.view.View.OnClickListener
+            public final void onClick(View view) {
+                MainActivity.this.m20lambda$buildCinemaPcTab$78$devpulsarhomeMainActivity(view);
+            }
+        }), weightLp());
+        row3.addView(btn("字幕 开/关", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda112
+            @Override // android.view.View.OnClickListener
+            public final void onClick(View view) {
+                MainActivity.this.m22lambda$buildCinemaPcTab$80$devpulsarhomeMainActivity(view);
+            }
+        }), weightLp());
+        card.addView(row3);
+        final String[] strArr = {"2D", "左右半宽", "左右全宽", "上下半高", "上下全高", "VR180", "VR360", "360上下3D"};
         LinearLayout row4 = row();
+        LinearLayout row5 = row();
         while (i < 8) {
             final int iF = i;
-            (i < 4 ? row3 : row4).addView(btn(strArr[i], new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda98
+            Button btn = btn(strArr[i], new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda113
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.m17lambda$buildCinemaPcTab$72$devpulsarhomeMainActivity(iF, strArr, view);
+                    MainActivity.this.m23lambda$buildCinemaPcTab$82$devpulsarhomeMainActivity(iF, strArr, view);
                 }
-            }), weightLp());
+            });
+            this.cinema3dButtons[i] = btn;
+            (i < 4 ? row4 : row5).addView(btn, weightLp());
             i++;
         }
-        card.addView(row3);
+        updateCinema3dButtons(load.cinemaStereoMode);
         card.addView(row4);
-        this.cbSwapEyes = check("左右眼互换", load.cinemaSwapEyes, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda99
+        card.addView(row5);
+        this.cbSwapEyes = check("左右眼互换", load.cinemaSwapEyes, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda114
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
             public final void accept(boolean z) {
-                MainActivity.this.m18lambda$buildCinemaPcTab$74$devpulsarhomeMainActivity(z);
+                MainActivity.this.m24lambda$buildCinemaPcTab$84$devpulsarhomeMainActivity(z);
             }
         });
         card.addView(this.cbSwapEyes);
+        card.addView(subLabel("局域网 NAS / Alist / WebDAV 视频直链（HTTP/HTTPS）："));
+        this.cinemaUrlEdit = new EditText(this);
+        this.cinemaUrlEdit.setHint("例如 http://192.168.1.10:5244/d/Movies/Avatar.HSBS.mp4");
+        this.cinemaUrlEdit.setText(load.savedCinemaUrl);
+        this.cinemaUrlEdit.setTextColor(TEXT_HI);
+        this.cinemaUrlEdit.setHintTextColor(TEXT_LO);
+        this.cinemaUrlEdit.setTextSize(12.0f);
+        this.cinemaUrlEdit.setSingleLine(true);
+        this.cinemaUrlEdit.setBackground(pillBg(-15919836, BTN_STROKE, 8));
+        this.cinemaUrlEdit.setPadding(dp(10), dp(8), dp(10), dp(8));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams.setMargins(dp(2), dp(2), dp(2), dp(6));
+        card.addView(this.cinemaUrlEdit, layoutParams);
+        card.addView(btn("▶ 播放局域网 / NAS 视频链接", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda103
+            @Override // android.view.View.OnClickListener
+            public final void onClick(View view) {
+                MainActivity.this.m25lambda$buildCinemaPcTab$86$devpulsarhomeMainActivity(view);
+            }
+        }));
         linearLayout.addView(card);
         LinearLayout card2 = card("局域网电脑桌面串流（可选）", "在电脑运行 python3 tools/pc_stream_server.py 后填入 IP 连接");
         this.pcIpEdit = new EditText(this);
@@ -1256,38 +1554,38 @@ public final class MainActivity extends Activity {
         this.pcIpEdit.setHintTextColor(TEXT_LO);
         this.pcIpEdit.setBackground(pillBg(-15919836, BTN_STROKE, 8));
         this.pcIpEdit.setPadding(dp(10), dp(8), dp(10), dp(8));
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
-        layoutParams.setMargins(dp(2), dp(2), dp(2), dp(6));
-        card2.addView(this.pcIpEdit, layoutParams);
-        LinearLayout row5 = row();
-        row5.addView(btn("连接电脑桌面", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda100
+        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, -2);
+        layoutParams2.setMargins(dp(2), dp(2), dp(2), dp(6));
+        card2.addView(this.pcIpEdit, layoutParams2);
+        LinearLayout row6 = row();
+        row6.addView(btn("连接电脑桌面", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda104
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m20lambda$buildCinemaPcTab$76$devpulsarhomeMainActivity(view);
+                MainActivity.this.m27lambda$buildCinemaPcTab$88$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        row5.addView(btn("断开电脑", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda101
+        row6.addView(btn("断开电脑", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda105
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m21lambda$buildCinemaPcTab$77$devpulsarhomeMainActivity(view);
+                MainActivity.this.m28lambda$buildCinemaPcTab$89$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        card2.addView(row5);
+        card2.addView(row6);
         linearLayout.addView(card2);
         scrollView.addView(linearLayout);
         return scrollView;
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$63$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m12lambda$buildCinemaPcTab$63$devpulsarhomeMainActivity(View view) {
+    /* renamed from: lambda$buildCinemaPcTab$68$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m13lambda$buildCinemaPcTab$68$devpulsarhomeMainActivity(View view) {
         openPicker(REQ_CINEMA_FILE, "video/*");
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$64$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m13lambda$buildCinemaPcTab$64$devpulsarhomeMainActivity(View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda50
+    /* renamed from: lambda$buildCinemaPcTab$69$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m14lambda$buildCinemaPcTab$69$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda34
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 vrHostService.stopCinema();
@@ -1296,9 +1594,9 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$66$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m14lambda$buildCinemaPcTab$66$devpulsarhomeMainActivity(View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda52
+    /* renamed from: lambda$buildCinemaPcTab$71$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m15lambda$buildCinemaPcTab$71$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda62
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 vrHostService.getCinemaPlayer().togglePlayPause();
@@ -1307,9 +1605,9 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$68$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m15lambda$buildCinemaPcTab$68$devpulsarhomeMainActivity(View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda102
+    /* renamed from: lambda$buildCinemaPcTab$73$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m16lambda$buildCinemaPcTab$73$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda96
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 vrHostService.getCinemaPlayer().seekDeltaMs(-15000);
@@ -1318,9 +1616,9 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$70$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m16lambda$buildCinemaPcTab$70$devpulsarhomeMainActivity(View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda56
+    /* renamed from: lambda$buildCinemaPcTab$75$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m17lambda$buildCinemaPcTab$75$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda59
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 vrHostService.getCinemaPlayer().seekDeltaMs(15000);
@@ -1329,61 +1627,119 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildCinemaPcTab$71(int i, VrHostService vrHostService) {
+    /* renamed from: lambda$buildCinemaPcTab$76$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m18lambda$buildCinemaPcTab$76$devpulsarhomeMainActivity(VrHostService vrHostService) {
+        toast(vrHostService.getCinemaPlayer().cycleAudioTrack());
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildCinemaPcTab$77$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m19lambda$buildCinemaPcTab$77$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda118
+            @Override // dev.pulsar.home.MainActivity.SvcOp
+            public final void run(VrHostService vrHostService) {
+                MainActivity.this.m18lambda$buildCinemaPcTab$76$devpulsarhomeMainActivity(vrHostService);
+            }
+        });
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildCinemaPcTab$78$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m20lambda$buildCinemaPcTab$78$devpulsarhomeMainActivity(View view) {
+        openPicker(REQ_SUBTITLE_FILE, "*/*");
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildCinemaPcTab$79$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m21lambda$buildCinemaPcTab$79$devpulsarhomeMainActivity(VrHostService vrHostService) {
+        toast(vrHostService.getCinemaPlayer().toggleSubtitles() ? "字幕已开启" : "字幕已关闭");
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildCinemaPcTab$80$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m22lambda$buildCinemaPcTab$80$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda35
+            @Override // dev.pulsar.home.MainActivity.SvcOp
+            public final void run(VrHostService vrHostService) {
+                MainActivity.this.m21lambda$buildCinemaPcTab$79$devpulsarhomeMainActivity(vrHostService);
+            }
+        });
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    public static /* synthetic */ void lambda$buildCinemaPcTab$81(int i, VrHostService vrHostService) {
         vrHostService.cinemaStereoMode = i;
         vrHostService.saveSettings();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$72$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m17lambda$buildCinemaPcTab$72$devpulsarhomeMainActivity(final int i, String[] strArr, View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda34
+    /* renamed from: lambda$buildCinemaPcTab$82$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m23lambda$buildCinemaPcTab$82$devpulsarhomeMainActivity(final int i, String[] strArr, View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda54
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
-                MainActivity.lambda$buildCinemaPcTab$71(i, vrHostService);
+                MainActivity.lambda$buildCinemaPcTab$81(i, vrHostService);
             }
         });
+        updateCinema3dButtons(i);
         toast("已切换本地 3D 格式: " + strArr[i]);
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildCinemaPcTab$73(boolean z, VrHostService vrHostService) {
+    public static /* synthetic */ void lambda$buildCinemaPcTab$83(boolean z, VrHostService vrHostService) {
         vrHostService.cinemaSwapEyes = z;
         vrHostService.saveSettings();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$74$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m18lambda$buildCinemaPcTab$74$devpulsarhomeMainActivity(final boolean z) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda59
+    /* renamed from: lambda$buildCinemaPcTab$84$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m24lambda$buildCinemaPcTab$84$devpulsarhomeMainActivity(final boolean z) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda119
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
-                MainActivity.lambda$buildCinemaPcTab$73(z, vrHostService);
+                MainActivity.lambda$buildCinemaPcTab$83(z, vrHostService);
             }
         });
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$75$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m19lambda$buildCinemaPcTab$75$devpulsarhomeMainActivity(VrHostService vrHostService) {
+    /* renamed from: lambda$buildCinemaPcTab$86$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m25lambda$buildCinemaPcTab$86$devpulsarhomeMainActivity(View view) {
+        final String trim = this.cinemaUrlEdit.getText().toString().trim();
+        if (trim.isEmpty()) {
+            toast("请先输入 HTTP/HTTPS 视频链接");
+            return;
+        }
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda116
+            @Override // dev.pulsar.home.MainActivity.SvcOp
+            public final void run(VrHostService vrHostService) {
+                vrHostService.openCinemaUrl(trim);
+            }
+        });
+        toast("正在连接局域网视频流...");
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildCinemaPcTab$87$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m26lambda$buildCinemaPcTab$87$devpulsarhomeMainActivity(VrHostService vrHostService) {
         vrHostService.connectPcDesktop(this.pcIpEdit.getText().toString(), HomePrefs.DEF_PC_PORT);
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$76$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m20lambda$buildCinemaPcTab$76$devpulsarhomeMainActivity(View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda88
+    /* renamed from: lambda$buildCinemaPcTab$88$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m27lambda$buildCinemaPcTab$88$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda120
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
-                MainActivity.this.m19lambda$buildCinemaPcTab$75$devpulsarhomeMainActivity(vrHostService);
+                MainActivity.this.m26lambda$buildCinemaPcTab$87$devpulsarhomeMainActivity(vrHostService);
             }
         });
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildCinemaPcTab$77$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m21lambda$buildCinemaPcTab$77$devpulsarhomeMainActivity(View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda104
+    /* renamed from: lambda$buildCinemaPcTab$89$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m28lambda$buildCinemaPcTab$89$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda63
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 vrHostService.disconnectPcDesktop();
@@ -1397,13 +1753,13 @@ public final class MainActivity extends Activity {
         linearLayout.setPadding(0, dp(8), 0, dp(8));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
-        linearLayout2.addView(new TouchpadView(this, new TouchpadView.Listener() { // from class: dev.pulsar.home.MainActivity.4
+        linearLayout2.addView(new TouchpadView(this, new TouchpadView.Listener() { // from class: dev.pulsar.home.MainActivity.5
             @Override // dev.pulsar.home.TouchpadView.Listener
             public void onAimDelta(float f, float f2) {
                 MainActivity.this.ptrYaw = Math.max(-55.0f, Math.min(55.0f, MainActivity.this.ptrYaw + f));
                 MainActivity.this.ptrPitch = Math.max(-45.0f, Math.min(45.0f, MainActivity.this.ptrPitch + f2));
                 VrEngineNative.setPointerAngles(MainActivity.this.ptrYaw, MainActivity.this.ptrPitch);
-                MainActivity.this.runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$4$$ExternalSyntheticLambda1
+                MainActivity.this.runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$5$$ExternalSyntheticLambda0
                     @Override // dev.pulsar.home.MainActivity.SvcOp
                     public final void run(VrHostService vrHostService) {
                         vrHostService.moveHoveredPcCursor();
@@ -1413,7 +1769,7 @@ public final class MainActivity extends Activity {
 
             @Override // dev.pulsar.home.TouchpadView.Listener
             public void onTap() {
-                MainActivity.this.runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$4$$ExternalSyntheticLambda0
+                MainActivity.this.runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$5$$ExternalSyntheticLambda1
                     @Override // dev.pulsar.home.MainActivity.SvcOp
                     public final void run(VrHostService vrHostService) {
                         vrHostService.clickHovered();
@@ -1424,46 +1780,46 @@ public final class MainActivity extends Activity {
         LinearLayout linearLayout3 = new LinearLayout(this);
         linearLayout3.setOrientation(1);
         linearLayout3.setPadding(dp(8), 0, 0, 0);
-        linearLayout3.addView(btn("↑\n上一条", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda39
+        linearLayout3.addView(btn("↑\n上一条", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda40
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m55lambda$buildTouchpadTab$78$devpulsarhomeMainActivity(view);
+                MainActivity.this.m65lambda$buildTouchpadTab$90$devpulsarhomeMainActivity(view);
             }
         }), new LinearLayout.LayoutParams(-1, 0, 1.0f));
-        linearLayout3.addView(btn("↓\n下一条\n(刷抖音)", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda40
+        linearLayout3.addView(btn("↓\n下一条\n(刷抖音)", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda41
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m56lambda$buildTouchpadTab$79$devpulsarhomeMainActivity(view);
+                MainActivity.this.m66lambda$buildTouchpadTab$91$devpulsarhomeMainActivity(view);
             }
         }), new LinearLayout.LayoutParams(-1, 0, 1.3f));
-        linearLayout3.addView(btn("射线回正", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda41
+        linearLayout3.addView(btn("射线回正", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda42
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m57lambda$buildTouchpadTab$80$devpulsarhomeMainActivity(view);
+                MainActivity.this.m67lambda$buildTouchpadTab$92$devpulsarhomeMainActivity(view);
             }
         }), new LinearLayout.LayoutParams(-1, 0, 0.8f));
         linearLayout2.addView(linearLayout3, new LinearLayout.LayoutParams(0, -1, 1.0f));
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(-1, 0, 1.0f));
         LinearLayout row = row();
-        row.addView(btn("返回", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda42
+        row.addView(btn("返回", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda43
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.lambda$buildTouchpadTab$81(view);
+                MainActivity.lambda$buildTouchpadTab$93(view);
             }
         }), weightLp());
-        row.addView(btn("VR 菜单", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda43
+        row.addView(btn("VR 菜单", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda44
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m58lambda$buildTouchpadTab$82$devpulsarhomeMainActivity(view);
+                MainActivity.this.m68lambda$buildTouchpadTab$94$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        row.addView(btn("手机桌面", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda44
+        row.addView(btn("手机桌面", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda45
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.lambda$buildTouchpadTab$83(view);
+                MainActivity.lambda$buildTouchpadTab$95(view);
             }
         }), weightLp());
-        row.addView(btn("视角回中", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda45
+        row.addView(btn("视角回中", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda46
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 VrEngineNative.recenter();
@@ -1474,27 +1830,27 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildTouchpadTab$78$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m55lambda$buildTouchpadTab$78$devpulsarhomeMainActivity(View view) {
+    /* renamed from: lambda$buildTouchpadTab$90$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m65lambda$buildTouchpadTab$90$devpulsarhomeMainActivity(View view) {
         swipeFeed(false);
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildTouchpadTab$79$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m56lambda$buildTouchpadTab$79$devpulsarhomeMainActivity(View view) {
+    /* renamed from: lambda$buildTouchpadTab$91$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m66lambda$buildTouchpadTab$91$devpulsarhomeMainActivity(View view) {
         swipeFeed(true);
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildTouchpadTab$80$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m57lambda$buildTouchpadTab$80$devpulsarhomeMainActivity(View view) {
+    /* renamed from: lambda$buildTouchpadTab$92$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m67lambda$buildTouchpadTab$92$devpulsarhomeMainActivity(View view) {
         this.ptrYaw = 0.0f;
         this.ptrPitch = 0.0f;
         VrEngineNative.setPointerAngles(0.0f, 0.0f);
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildTouchpadTab$81(View view) {
+    public static /* synthetic */ void lambda$buildTouchpadTab$93(View view) {
         VrAccessibilityService vrAccessibilityService = VrAccessibilityService.getInstance();
         if (vrAccessibilityService != null) {
             vrAccessibilityService.actionBack();
@@ -1502,9 +1858,9 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildTouchpadTab$82$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m58lambda$buildTouchpadTab$82$devpulsarhomeMainActivity(View view) {
-        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda33
+    /* renamed from: lambda$buildTouchpadTab$94$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m68lambda$buildTouchpadTab$94$devpulsarhomeMainActivity(View view) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda57
             @Override // dev.pulsar.home.MainActivity.SvcOp
             public final void run(VrHostService vrHostService) {
                 vrHostService.toggleHud();
@@ -1513,7 +1869,7 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$buildTouchpadTab$83(View view) {
+    public static /* synthetic */ void lambda$buildTouchpadTab$95(View view) {
         VrAccessibilityService vrAccessibilityService = VrAccessibilityService.getInstance();
         if (vrAccessibilityService != null) {
             vrAccessibilityService.actionHome();
@@ -1525,12 +1881,13 @@ public final class MainActivity extends Activity {
         ScrollView scrollView = new ScrollView(this);
         final LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
+        boolean z = false;
         linearLayout.setPadding(0, dp(8), 0, dp(16));
         linearLayout.addView(sectionLabel("调试日志与排障工具（默认关闭，零开销）"));
-        this.debugEnableCheck = check("开启实时调试日志记录（写盘 + 3秒心跳）", DebugLogger.isEnabled(), new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda83
+        this.debugEnableCheck = check("开启实时调试日志记录（写盘 + 3秒心跳）", DebugLogger.isEnabled(), new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda90
             @Override // dev.pulsar.home.MainActivity.BoolConsumer
-            public final void accept(boolean z) {
-                MainActivity.this.m22lambda$buildDebugTab$85$devpulsarhomeMainActivity(z);
+            public final void accept(boolean z2) {
+                MainActivity.this.m34lambda$buildDebugTab$97$devpulsarhomeMainActivity(z2);
             }
         });
         linearLayout.addView(this.debugEnableCheck);
@@ -1544,33 +1901,53 @@ public final class MainActivity extends Activity {
         textView.setPadding(dp(10), dp(8), dp(10), dp(8));
         linearLayout.addView(textView);
         LinearLayout row = row();
-        row.addView(btn("⚑ 标记异常时刻", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda84
+        row.addView(btn("⚑ 标记异常时刻", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda91
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m23lambda$buildDebugTab$86$devpulsarhomeMainActivity(view);
+                MainActivity.this.m35lambda$buildDebugTab$98$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        row.addView(btn("📋 抓取完整诊断快照", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda85
+        row.addView(btn("📋 抓取完整诊断快照", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda92
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m26lambda$buildDebugTab$89$devpulsarhomeMainActivity(view);
+                MainActivity.this.m30lambda$buildDebugTab$101$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
         linearLayout.addView(row);
         LinearLayout row2 = row();
-        row2.addView(btn("刷新日志预览", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda86
+        row2.addView(btn("刷新日志预览", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda93
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m27lambda$buildDebugTab$90$devpulsarhomeMainActivity(view);
+                MainActivity.this.m31lambda$buildDebugTab$102$devpulsarhomeMainActivity(view);
             }
         }), weightLp());
-        row2.addView(btn("清空全部日志", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda87
+        row2.addView(btn("清空全部日志", new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda94
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                MainActivity.this.m28lambda$buildDebugTab$91$devpulsarhomeMainActivity(linearLayout, view);
+                MainActivity.this.m32lambda$buildDebugTab$103$devpulsarhomeMainActivity(linearLayout, view);
             }
         }), weightLp());
         linearLayout.addView(row2);
+        linearLayout.addView(sectionLabel("原厂 6DoF 手柄模型（已接入联调校准 · 阶段 1 仅显示手柄）"));
+        VrHostService vrHostService = VrHostService.getInstance();
+        if (vrHostService != null && vrHostService.ctrlModelPreview) {
+            z = true;
+        }
+        this.cbCtrlModelPreview = check("开启静态预览台（在眼前对比左/右手柄及高亮扳机/侧键）", z, new BoolConsumer() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda95
+            @Override // dev.pulsar.home.MainActivity.BoolConsumer
+            public final void accept(boolean z2) {
+                MainActivity.this.m33lambda$buildDebugTab$105$devpulsarhomeMainActivity(z2);
+            }
+        });
+        linearLayout.addView(this.cbCtrlModelPreview);
+        this.modelStatusView = new TextView(this);
+        this.modelStatusView.setTextColor(ACCENT);
+        this.modelStatusView.setTextSize(11.0f);
+        this.modelStatusView.setTypeface(Typeface.MONOSPACE);
+        this.modelStatusView.setTextIsSelectable(true);
+        this.modelStatusView.setBackgroundColor(CARD_BG);
+        this.modelStatusView.setPadding(dp(10), dp(8), dp(10), dp(8));
+        linearLayout.addView(this.modelStatusView);
         linearLayout.addView(sectionLabel("已保存的日志文件"));
         this.debugFilesView = new TextView(this);
         this.debugFilesView.setTextColor(TEXT_LO);
@@ -1595,68 +1972,68 @@ public final class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildDebugTab$85$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m22lambda$buildDebugTab$85$devpulsarhomeMainActivity(boolean z) {
+    /* renamed from: lambda$buildDebugTab$97$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m34lambda$buildDebugTab$97$devpulsarhomeMainActivity(boolean z) {
         VrHostService vrHostService = VrHostService.getInstance();
-        DebugLogger.setEnabled(this, z, vrHostService != null ? vrHostService.getStatusSummary() : "");
+        DebugLogger.setEnabled(this, z, vrHostService != null ? vrHostService.getStatusSummary() : HomePrefs.DEF_CINEMA_URL);
         toast(z ? "已开启调试日志记录" : "已关闭调试日志记录");
         refreshDebugUi();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildDebugTab$86$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m23lambda$buildDebugTab$86$devpulsarhomeMainActivity(View view) {
+    /* renamed from: lambda$buildDebugTab$98$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m35lambda$buildDebugTab$98$devpulsarhomeMainActivity(View view) {
         VrHostService vrHostService = VrHostService.getInstance();
-        DebugLogger.markAnomaly(this, "手机端手动标记异常", vrHostService != null ? vrHostService.getStatusSummary() : "");
+        DebugLogger.markAnomaly(this, "手机端手动标记异常", vrHostService != null ? vrHostService.getStatusSummary() : HomePrefs.DEF_CINEMA_URL);
         this.debugEnableCheck.setChecked(DebugLogger.isEnabled());
         toast("已写入异常标记点");
         refreshDebugUi();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildDebugTab$89$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m26lambda$buildDebugTab$89$devpulsarhomeMainActivity(View view) {
+    /* renamed from: lambda$buildDebugTab$101$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m30lambda$buildDebugTab$101$devpulsarhomeMainActivity(View view) {
         toast("正在抓取 USB / 显示模式 / logcat...");
-        new Thread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda51
+        new Thread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda64
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.m25lambda$buildDebugTab$88$devpulsarhomeMainActivity();
+                MainActivity.this.m29lambda$buildDebugTab$100$devpulsarhomeMainActivity();
             }
         }, "ManualSnapshot").start();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildDebugTab$88$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m25lambda$buildDebugTab$88$devpulsarhomeMainActivity() {
+    /* renamed from: lambda$buildDebugTab$100$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m29lambda$buildDebugTab$100$devpulsarhomeMainActivity() {
         VrHostService vrHostService = VrHostService.getInstance();
-        final String captureFullSnapshot = DebugLogger.captureFullSnapshot(this, vrHostService != null ? vrHostService.getStatusSummary() : "");
-        runOnUiThread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda74
+        final String captureFullSnapshot = DebugLogger.captureFullSnapshot(this, vrHostService != null ? vrHostService.getStatusSummary() : HomePrefs.DEF_CINEMA_URL);
+        runOnUiThread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda115
             @Override // java.lang.Runnable
             public final void run() {
-                MainActivity.this.m24lambda$buildDebugTab$87$devpulsarhomeMainActivity(captureFullSnapshot);
+                MainActivity.this.m36lambda$buildDebugTab$99$devpulsarhomeMainActivity(captureFullSnapshot);
             }
         });
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildDebugTab$87$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m24lambda$buildDebugTab$87$devpulsarhomeMainActivity(String str) {
+    /* renamed from: lambda$buildDebugTab$99$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m36lambda$buildDebugTab$99$devpulsarhomeMainActivity(String str) {
         toast("诊断快照已保存: " + new File(str).getName());
         refreshDebugUi();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildDebugTab$90$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m27lambda$buildDebugTab$90$devpulsarhomeMainActivity(View view) {
+    /* renamed from: lambda$buildDebugTab$102$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m31lambda$buildDebugTab$102$devpulsarhomeMainActivity(View view) {
         refreshDebugUi();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$buildDebugTab$91$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m28lambda$buildDebugTab$91$devpulsarhomeMainActivity(LinearLayout linearLayout, View view) {
+    /* renamed from: lambda$buildDebugTab$103$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m32lambda$buildDebugTab$103$devpulsarhomeMainActivity(LinearLayout linearLayout, View view) {
         DebugLogger.clearLogs(this);
         toast("已清空调试日志");
-        linearLayout.postDelayed(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda69
+        linearLayout.postDelayed(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda48
             @Override // java.lang.Runnable
             public final void run() {
                 MainActivity.this.refreshDebugUi();
@@ -1664,10 +2041,30 @@ public final class MainActivity extends Activity {
         }, 200L);
     }
 
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$buildDebugTab$105$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m33lambda$buildDebugTab$105$devpulsarhomeMainActivity(final boolean z) {
+        runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda87
+            @Override // dev.pulsar.home.MainActivity.SvcOp
+            public final void run(VrHostService vrHostService) {
+                vrHostService.setControllerModelPreview(z, false);
+            }
+        });
+        toast(z ? "已在空间前方显示原厂左/右手柄预览台" : "已关闭原厂手柄预览台");
+        refreshDebugUi();
+    }
+
     /* JADX INFO: Access modifiers changed from: private */
     public void refreshDebugUi() {
         if (this.debugEnableCheck != null) {
             this.debugEnableCheck.setChecked(DebugLogger.isEnabled());
+        }
+        VrHostService vrHostService = VrHostService.getInstance();
+        if (this.cbCtrlModelPreview != null && vrHostService != null) {
+            this.cbCtrlModelPreview.setChecked(vrHostService.ctrlModelPreview);
+        }
+        if (this.modelStatusView != null) {
+            this.modelStatusView.setText(vrHostService != null ? vrHostService.getControllerModelStatus() : "服务未启动");
         }
         if (this.debugFilesView != null) {
             this.debugFilesView.setText("当前会话: " + DebugLogger.getCurrentFileName() + "\n" + DebugLogger.listLogFilesSummary());
@@ -1689,10 +2086,10 @@ public final class MainActivity extends Activity {
     private void togglePreview() {
         this.previewActive = !this.previewActive;
         if (!this.previewActive) {
-            runSvc(new MainActivity$$ExternalSyntheticLambda35());
+            runSvc(new MainActivity$$ExternalSyntheticLambda37());
             this.previewBox.removeAllViews();
             this.previewBox.setVisibility(8);
-            runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda36
+            runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda38
                 @Override // dev.pulsar.home.MainActivity.SvcOp
                 public final void run(VrHostService vrHostService) {
                     vrHostService.tryAttachExternalDisplay();
@@ -1702,16 +2099,16 @@ public final class MainActivity extends Activity {
         }
         this.previewBox.removeAllViews();
         this.previewSurface = new SurfaceView(this);
-        this.previewSurface.getHolder().addCallback(new AnonymousClass5());
+        this.previewSurface.getHolder().addCallback(new AnonymousClass6());
         this.previewBox.addView(this.previewSurface);
         this.previewBox.setVisibility(0);
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: dev.pulsar.home.MainActivity$5  reason: invalid class name */
+    /* renamed from: dev.pulsar.home.MainActivity$6  reason: invalid class name */
     /* loaded from: classes.dex */
-    public class AnonymousClass5 implements SurfaceHolder.Callback {
-        AnonymousClass5() {
+    public class AnonymousClass6 implements SurfaceHolder.Callback {
+        AnonymousClass6() {
         }
 
         @Override // android.view.SurfaceHolder.Callback
@@ -1720,7 +2117,7 @@ public final class MainActivity extends Activity {
 
         @Override // android.view.SurfaceHolder.Callback
         public void surfaceChanged(final SurfaceHolder surfaceHolder, int i, final int i2, final int i3) {
-            MainActivity.this.runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$5$$ExternalSyntheticLambda0
+            MainActivity.this.runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$6$$ExternalSyntheticLambda0
                 @Override // dev.pulsar.home.MainActivity.SvcOp
                 public final void run(VrHostService vrHostService) {
                     vrHostService.attachRenderSurface(surfaceHolder.getSurface(), i2, i3);
@@ -1730,7 +2127,7 @@ public final class MainActivity extends Activity {
 
         @Override // android.view.SurfaceHolder.Callback
         public void surfaceDestroyed(SurfaceHolder surfaceHolder) {
-            MainActivity.this.runSvc(new MainActivity$$ExternalSyntheticLambda35());
+            MainActivity.this.runSvc(new MainActivity$$ExternalSyntheticLambda37());
         }
     }
 
@@ -1743,9 +2140,6 @@ public final class MainActivity extends Activity {
     }
 
     private void requestUsbAndCamera() {
-        if (checkSelfPermission("android.permission.CAMERA") != 0) {
-            requestPermissions(new String[]{"android.permission.CAMERA"}, REQ_CAMERA_PERM);
-        }
         UsbManager usbManager = (UsbManager) getSystemService("usb");
         if (usbManager == null) {
             return;
@@ -1754,7 +2148,7 @@ public final class MainActivity extends Activity {
         for (UsbDevice usbDevice : usbManager.getDeviceList().values()) {
             if (usbDevice.getVendorId() == 4817 && usbDevice.getProductId() == 4222) {
                 if (usbManager.hasPermission(usbDevice)) {
-                    runSvc(new MainActivity$$ExternalSyntheticLambda46());
+                    runSvc(new MainActivity$$ExternalSyntheticLambda49());
                     toast("CV10 USB 已有权限，已启动 3DoF 追踪");
                     return;
                 }
@@ -1793,7 +2187,7 @@ public final class MainActivity extends Activity {
             return;
         }
         if (i == REQ_MEDIA_PROJ) {
-            runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda89
+            runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda97
                 @Override // dev.pulsar.home.MainActivity.SvcOp
                 public final void run(VrHostService vrHostService) {
                     vrHostService.startPhoneProjection(i2, intent);
@@ -1801,53 +2195,74 @@ public final class MainActivity extends Activity {
             });
         } else if (i == REQ_CINEMA_FILE) {
             final Uri data = intent.getData();
-            runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda90
+            runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda98
                 @Override // dev.pulsar.home.MainActivity.SvcOp
                 public final void run(VrHostService vrHostService) {
-                    vrHostService.openCinemaVideo(data);
+                    MainActivity.this.m73lambda$onActivityResult$107$devpulsarhomeMainActivity(data, vrHostService);
+                }
+            });
+        } else if (i == REQ_SUBTITLE_FILE) {
+            final Uri data2 = intent.getData();
+            runSvc(new SvcOp() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda99
+                @Override // dev.pulsar.home.MainActivity.SvcOp
+                public final void run(VrHostService vrHostService) {
+                    MainActivity.this.m74lambda$onActivityResult$108$devpulsarhomeMainActivity(data2, vrHostService);
                 }
             });
         } else if (i == REQ_APK_82) {
-            final Uri data2 = intent.getData();
-            new Thread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda91
+            final Uri data3 = intent.getData();
+            new Thread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda100
                 @Override // java.lang.Runnable
                 public final void run() {
-                    MainActivity.this.m63lambda$onActivityResult$96$devpulsarhomeMainActivity(data2);
+                    MainActivity.this.m77lambda$onActivityResult$111$devpulsarhomeMainActivity(data3);
                 }
             }).start();
         }
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$onActivityResult$96$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m63lambda$onActivityResult$96$devpulsarhomeMainActivity(Uri uri) {
+    /* renamed from: lambda$onActivityResult$107$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m73lambda$onActivityResult$107$devpulsarhomeMainActivity(Uri uri, VrHostService vrHostService) {
+        vrHostService.openCinemaVideo(uri);
+        updateCinema3dButtons(vrHostService.cinemaStereoMode);
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$onActivityResult$108$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m74lambda$onActivityResult$108$devpulsarhomeMainActivity(Uri uri, VrHostService vrHostService) {
+        toast(vrHostService.loadCinemaSubtitle(uri));
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$onActivityResult$111$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m77lambda$onActivityResult$111$devpulsarhomeMainActivity(Uri uri) {
         try {
             final String importFromUri = Runtime82Importer.importFromUri(this, uri);
-            runOnUiThread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda70
+            runOnUiThread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda76
                 @Override // java.lang.Runnable
                 public final void run() {
-                    MainActivity.this.m61lambda$onActivityResult$94$devpulsarhomeMainActivity(importFromUri);
+                    MainActivity.this.m75lambda$onActivityResult$109$devpulsarhomeMainActivity(importFromUri);
                 }
             });
         } catch (Exception e) {
-            runOnUiThread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda71
+            runOnUiThread(new Runnable() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda77
                 @Override // java.lang.Runnable
                 public final void run() {
-                    MainActivity.this.m62lambda$onActivityResult$95$devpulsarhomeMainActivity(e);
+                    MainActivity.this.m76lambda$onActivityResult$110$devpulsarhomeMainActivity(e);
                 }
             });
         }
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$onActivityResult$94$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m61lambda$onActivityResult$94$devpulsarhomeMainActivity(String str) {
+    /* renamed from: lambda$onActivityResult$109$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m75lambda$onActivityResult$109$devpulsarhomeMainActivity(String str) {
         toast("导入成功: " + str);
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$onActivityResult$95$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m62lambda$onActivityResult$95$devpulsarhomeMainActivity(Exception exc) {
+    /* renamed from: lambda$onActivityResult$110$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m76lambda$onActivityResult$110$devpulsarhomeMainActivity(Exception exc) {
         toast("导入失败: " + exc.getMessage());
     }
 
@@ -1878,17 +2293,17 @@ public final class MainActivity extends Activity {
     }
 
     private void confirmResetDefaults() {
-        new AlertDialog.Builder(this).setTitle("恢复默认空间与光学参数").setMessage("将瞳距(64mm)、合像微调(0%)、屏幕大小(2.4m)、距离(2.4m)、曲率(35%)、仰角(0°)及防抖/畸变开关恢复为出厂推荐值？\n（不影响当前视角回中）").setPositiveButton("恢复默认", new DialogInterface.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda82
+        new AlertDialog.Builder(this).setTitle("恢复默认空间与光学参数").setMessage("将瞳距(64mm)、合像微调(0%)、屏幕大小(2.4m)、距离(2.4m)、曲率(35%)、仰角(0°)及防抖/畸变开关恢复为出厂推荐值？\n（不影响当前视角回中）").setPositiveButton("恢复默认", new DialogInterface.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda88
             @Override // android.content.DialogInterface.OnClickListener
             public final void onClick(DialogInterface dialogInterface, int i) {
-                MainActivity.this.m60lambda$confirmResetDefaults$97$devpulsarhomeMainActivity(dialogInterface, i);
+                MainActivity.this.m70lambda$confirmResetDefaults$112$devpulsarhomeMainActivity(dialogInterface, i);
             }
         }).setNegativeButton("取消", (DialogInterface.OnClickListener) null).show();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$confirmResetDefaults$97$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m60lambda$confirmResetDefaults$97$devpulsarhomeMainActivity(DialogInterface dialogInterface, int i) {
+    /* renamed from: lambda$confirmResetDefaults$112$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m70lambda$confirmResetDefaults$112$devpulsarhomeMainActivity(DialogInterface dialogInterface, int i) {
         HomePrefs resetSpatialAndOptics;
         VrHostService vrHostService = VrHostService.getInstance();
         if (vrHostService != null) {
@@ -1937,6 +2352,34 @@ public final class MainActivity extends Activity {
                 button.setBackground(pillBg(i4, i3, 10));
             }
             i2++;
+        }
+    }
+
+    private void updateCinema3dButtons(int i) {
+        int i2 = 0;
+        while (i2 < this.cinema3dButtons.length) {
+            Button button = this.cinema3dButtons[i2];
+            if (button != null) {
+                boolean z = i2 == i;
+                button.setTextColor(z ? BG_DARK : TEXT_HI);
+                int i3 = ACCENT;
+                int i4 = z ? ACCENT : BTN_BG;
+                if (!z) {
+                    i3 = BTN_STROKE;
+                }
+                button.setBackground(pillBg(i4, i3, 10));
+            }
+            i2++;
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void updateCinemaProgressBanner(VrHostService vrHostService) {
+        CinemaPlayer cinemaPlayer;
+        int durationMs;
+        if (this.cinemaProgressView != null && vrHostService != null && (durationMs = (cinemaPlayer = vrHostService.getCinemaPlayer()).getDurationMs()) > 0) {
+            this.cinemaProgressView.setText(String.format(Locale.ROOT, "进度 %s / %s  ·  %s  ·  字幕:%s  ·  音量:%d%%", CinemaPlayer.formatTimeMs(cinemaPlayer.getPositionMs()), CinemaPlayer.formatTimeMs(durationMs), cinemaPlayer.getAudioTrackSummary(), cinemaPlayer.isSubtitlesEnabled() ? cinemaPlayer.getExternalSubtitleCount() > 0 ? "SRT" : "内嵌" : "关", Integer.valueOf(vrHostService.getMediaVolumePct())));
+            updateCinema3dButtons(vrHostService.cinemaStereoMode);
         }
     }
 
@@ -2009,15 +2452,20 @@ public final class MainActivity extends Activity {
         this.syncingUi = true;
         try {
             updateLockModeButtons(homePrefs.cinemaLockMode);
+            updateCinema3dButtons(homePrefs.cinemaStereoMode);
             VrHostService vrHostService = VrHostService.getInstance();
             if (vrHostService != null) {
                 updatePhone3dButtons(vrHostService.phoneStereoMode);
+                updateCinema3dButtons(vrHostService.cinemaStereoMode);
             }
             if (this.slIpd != null) {
                 this.slIpd.setValue(Math.round(homePrefs.ipdMm));
             }
             if (this.slShift != null) {
                 this.slShift.setValue(Math.round(homePrefs.manualCenterShift * 100.0f) + 15);
+            }
+            if (this.slSharp != null) {
+                this.slSharp.setValue(Math.round(homePrefs.sharpness * 100.0f));
             }
             if (this.slWidth != null) {
                 this.slWidth.setValue(Math.round(homePrefs.screenWidth * 10.0f));
@@ -2073,6 +2521,9 @@ public final class MainActivity extends Activity {
             }
             if (this.pcIpEdit != null && homePrefs.savedPcHost != null) {
                 this.pcIpEdit.setText(homePrefs.savedPcHost);
+            }
+            if (this.cinemaUrlEdit != null && homePrefs.savedCinemaUrl != null) {
+                this.cinemaUrlEdit.setText(homePrefs.savedCinemaUrl);
             }
         } finally {
             this.syncingUi = false;
@@ -2190,17 +2641,17 @@ public final class MainActivity extends Activity {
         layoutParams.setMargins(0, dp(6), 0, 0);
         button.setLayoutParams(layoutParams);
         final String replace = str.replace("▸", "▾");
-        button.setOnClickListener(new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda106
+        button.setOnClickListener(new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda121
             @Override // android.view.View.OnClickListener
             public final void onClick(View view2) {
-                MainActivity.lambda$subtleToggleBtn$98(view, button, replace, str, view2);
+                MainActivity.lambda$subtleToggleBtn$113(view, button, replace, str, view2);
             }
         });
         return button;
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$subtleToggleBtn$98(View view, Button button, String str, String str2, View view2) {
+    public static /* synthetic */ void lambda$subtleToggleBtn$113(View view, Button button, String str, String str2, View view2) {
         boolean z = view.getVisibility() != 0;
         view.setVisibility(z ? 0 : 8);
         if (!z) {
@@ -2230,18 +2681,18 @@ public final class MainActivity extends Activity {
         checkBox.setTextColor(TEXT_HI);
         checkBox.setTextSize(12.0f);
         checkBox.setChecked(z);
-        checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda81
+        checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda86
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public final void onCheckedChanged(CompoundButton compoundButton, boolean z2) {
-                MainActivity.this.m59lambda$check$99$devpulsarhomeMainActivity(boolConsumer, compoundButton, z2);
+                MainActivity.this.m69lambda$check$114$devpulsarhomeMainActivity(boolConsumer, compoundButton, z2);
             }
         });
         return checkBox;
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$check$99$dev-pulsar-home-MainActivity  reason: not valid java name */
-    public /* synthetic */ void m59lambda$check$99$devpulsarhomeMainActivity(BoolConsumer boolConsumer, CompoundButton compoundButton, boolean z) {
+    /* renamed from: lambda$check$114$dev-pulsar-home-MainActivity  reason: not valid java name */
+    public /* synthetic */ void m69lambda$check$114$devpulsarhomeMainActivity(BoolConsumer boolConsumer, CompoundButton compoundButton, boolean z) {
         if (!this.syncingUi) {
             boolConsumer.accept(z);
         }
@@ -2258,7 +2709,7 @@ public final class MainActivity extends Activity {
         SeekBar seekBar = new SeekBar(this);
         seekBar.setMax(i2 - i);
         seekBar.setProgress(max - i);
-        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() { // from class: dev.pulsar.home.MainActivity.6
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() { // from class: dev.pulsar.home.MainActivity.7
             @Override // android.widget.SeekBar.OnSeekBarChangeListener
             public void onProgressChanged(SeekBar seekBar2, int i4, boolean z) {
                 int i5 = i + i4;

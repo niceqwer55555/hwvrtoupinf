@@ -7,6 +7,16 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+#undef dev_pulsar_home_VrEngineNative_CLICK_DRAG
+#define dev_pulsar_home_VrEngineNative_CLICK_DRAG 1L
+#undef dev_pulsar_home_VrEngineNative_CLICK_EMPTY
+#define dev_pulsar_home_VrEngineNative_CLICK_EMPTY 2L
+#undef dev_pulsar_home_VrEngineNative_CLICK_LOST
+#define dev_pulsar_home_VrEngineNative_CLICK_LOST 3L
+#undef dev_pulsar_home_VrEngineNative_CLICK_NONE
+#define dev_pulsar_home_VrEngineNative_CLICK_NONE -1L
+#undef dev_pulsar_home_VrEngineNative_CLICK_OK
+#define dev_pulsar_home_VrEngineNative_CLICK_OK 0L
 #undef dev_pulsar_home_VrEngineNative_LOCK_FIXED_0DOF
 #define dev_pulsar_home_VrEngineNative_LOCK_FIXED_0DOF 2L
 #undef dev_pulsar_home_VrEngineNative_LOCK_GIMBAL
@@ -51,10 +61,34 @@ JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_configureWindow
 
 /*
  * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    consumeRenderStats
+ * Signature: ()[I
+ */
+JNIEXPORT jintArray JNICALL Java_dev_pulsar_home_VrEngineNative_consumeRenderStats
+  (JNIEnv *, jclass);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
  * Method:    create
  * Signature: ()J
  */
 JNIEXPORT jlong JNICALL Java_dev_pulsar_home_VrEngineNative_create
+  (JNIEnv *, jclass);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    drainInteractionTraces
+ * Signature: ()[Ljava/lang/String;
+ */
+JNIEXPORT jobjectArray JNICALL Java_dev_pulsar_home_VrEngineNative_drainInteractionTraces
+  (JNIEnv *, jclass);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    endExternalSession
+ * Signature: ()V
+ */
+JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_endExternalSession
   (JNIEnv *, jclass);
 
 /*
@@ -91,6 +125,14 @@ JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_feedImu
 
 /*
  * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    getControllerModelStatus
+ * Signature: ()Ljava/lang/String;
+ */
+JNIEXPORT jstring JNICALL Java_dev_pulsar_home_VrEngineNative_getControllerModelStatus
+  (JNIEnv *, jclass);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
  * Method:    getHoveredHit
  * Signature: ()[F
  */
@@ -115,11 +157,27 @@ JNIEXPORT jint JNICALL Java_dev_pulsar_home_VrEngineNative_getTrackingState
 
 /*
  * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    getWindowHoveredHit
+ * Signature: (I)[F
+ */
+JNIEXPORT jfloatArray JNICALL Java_dev_pulsar_home_VrEngineNative_getWindowHoveredHit
+  (JNIEnv *, jclass, jint);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
  * Method:    getWindowTexture
  * Signature: (I)I
  */
 JNIEXPORT jint JNICALL Java_dev_pulsar_home_VrEngineNative_getWindowTexture
   (JNIEnv *, jclass, jint);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    handleControllerButton
+ * Signature: (IZ)[F
+ */
+JNIEXPORT jfloatArray JNICALL Java_dev_pulsar_home_VrEngineNative_handleControllerButton
+  (JNIEnv *, jclass, jint, jboolean);
 
 /*
  * Class:     dev_pulsar_home_VrEngineNative
@@ -136,6 +194,22 @@ JNIEXPORT jboolean JNICALL Java_dev_pulsar_home_VrEngineNative_initSurface
  */
 JNIEXPORT jstring JNICALL Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
   (JNIEnv *, jclass, jstring);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    loadControllerMesh
+ * Signature: (II[B)Z
+ */
+JNIEXPORT jboolean JNICALL Java_dev_pulsar_home_VrEngineNative_loadControllerMesh
+  (JNIEnv *, jclass, jint, jint, jbyteArray);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    loadControllerTexture
+ * Signature: (III[B)Z
+ */
+JNIEXPORT jboolean JNICALL Java_dev_pulsar_home_VrEngineNative_loadControllerTexture
+  (JNIEnv *, jclass, jint, jint, jint, jbyteArray);
 
 /*
  * Class:     dev_pulsar_home_VrEngineNative
@@ -195,11 +269,67 @@ JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_resetImuToForward
 
 /*
  * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    resetWindowScales
+ * Signature: ()V
+ */
+JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_resetWindowScales
+  (JNIEnv *, jclass);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
  * Method:    setCinemaLockConfig
  * Signature: (IZF)V
  */
 JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setCinemaLockConfig
   (JNIEnv *, jclass, jint, jboolean, jfloat);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    setControllerGrab
+ * Signature: (IZ)Z
+ */
+JNIEXPORT jboolean JNICALL Java_dev_pulsar_home_VrEngineNative_setControllerGrab
+  (JNIEnv *, jclass, jint, jboolean);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    setControllerModelPreview
+ * Signature: (ZZ)V
+ */
+JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setControllerModelPreview
+  (JNIEnv *, jclass, jboolean, jboolean);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    setControllerModelTransform
+ * Signature: (IZFFFFFFFFFFFF)V
+ */
+JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setControllerModelTransform
+  (JNIEnv *, jclass, jint, jboolean, jfloat, jfloat, jfloat, jfloat, jfloat, jfloat, jfloat, jfloat, jfloat, jfloat, jfloat, jfloat);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    setControllerStick
+ * Signature: (IFF)V
+ */
+JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setControllerStick
+  (JNIEnv *, jclass, jint, jfloat, jfloat);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    setHudButtonRects
+ * Signature: ([F)V
+ */
+JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setHudButtonRects
+  (JNIEnv *, jclass, jfloatArray);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    setInteractionTraceEnabled
+ * Signature: (Z)V
+ */
+JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setInteractionTraceEnabled
+  (JNIEnv *, jclass, jboolean);
 
 /*
  * Class:     dev_pulsar_home_VrEngineNative
@@ -227,6 +357,14 @@ JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setPointerOptions
 
 /*
  * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    setSharpness
+ * Signature: (F)V
+ */
+JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setSharpness
+  (JNIEnv *, jclass, jfloat);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
  * Method:    setStabilization
  * Signature: (Z)V
  */
@@ -248,6 +386,14 @@ JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setTrackingOptions
  */
 JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setWindowTexMatrix
   (JNIEnv *, jclass, jint, jfloatArray, jboolean);
+
+/*
+ * Class:     dev_pulsar_home_VrEngineNative
+ * Method:    setWindowTexSize
+ * Signature: (III)V
+ */
+JNIEXPORT void JNICALL Java_dev_pulsar_home_VrEngineNative_setWindowTexSize
+  (JNIEnv *, jclass, jint, jint, jint);
 
 /*
  * Class:     dev_pulsar_home_VrEngineNative

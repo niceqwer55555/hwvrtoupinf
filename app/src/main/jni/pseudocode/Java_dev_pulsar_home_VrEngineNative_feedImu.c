@@ -1,4 +1,4 @@
-// Java_dev_pulsar_home_VrEngineNative_feedImu @ 0x0013a0fc
+// Java_dev_pulsar_home_VrEngineNative_feedImu @ 0x001464c8
 
 void Java_dev_pulsar_home_VrEngineNative_feedImu
                (undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
@@ -21,7 +21,7 @@ void Java_dev_pulsar_home_VrEngineNative_feedImu
     uStack_18 = param_2;
     local_14 = param_3;
     ph::ImuFusion::update
-              ((ImuFusion *)(ph::gEngine + 0xc0),param_9,(Vec3 *)&local_1c,(Vec3 *)&local_28);
+              ((ImuFusion *)(ph::gEngine + 0x580),param_9,(Vec3 *)&local_1c,(Vec3 *)&local_28);
   }
   return;
 }

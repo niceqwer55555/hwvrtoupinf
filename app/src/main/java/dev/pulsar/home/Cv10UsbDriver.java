@@ -26,6 +26,7 @@ public final class Cv10UsbDriver implements SensorEventListener {
     private static final String TAG = "PulsarHomeUSB";
     public static final int VID_HUAWEI = 4817;
     private final Context ctx;
+    private volatile boolean cv10ImuEverReceived;
     private Thread cv10Thread;
     private volatile boolean externalDisplayAttached;
     private Thread kitHidThread;
@@ -63,58 +64,73 @@ public final class Cv10UsbDriver implements SensorEventListener {
         return setCv10RefreshMode(true);
     }
 
-    public String setCv10RefreshMode(boolean z) {
+    public synchronized String setCv10RefreshMode(boolean z) {
         String str;
         UsbDevice findDevice = findDevice(PID_CV10);
         if (findDevice == null) {
             return "未检测到 CV10 眼镜 (12d1:107e)";
         }
         if (this.usbManager.hasPermission(findDevice)) {
+            boolean z2 = this.running;
+            stopTracking();
             UsbDeviceConnection openDevice = this.usbManager.openDevice(findDevice);
             if (openDevice == null) {
                 DebugLogger.log("USB", "openDevice CV10 failed");
-                return "打开 CV10 USB 连接失败";
-            }
-            try {
+                str = "打开 CV10 USB 连接失败";
+            } else {
                 UsbInterface findHidInterface = findHidInterface(findDevice);
                 if (findHidInterface == null) {
-                    return "未找到 CV10 HID 接口";
-                }
-                int i = 1;
-                if (openDevice.claimInterface(findHidInterface, true)) {
-                    byte[] bArr = new byte[64];
-                    bArr[0] = 4;
-                    bArr[1] = 2;
-                    bArr[2] = 14;
-                    if (!z) {
-                        i = 0;
-                    }
-                    bArr[3] = (byte) i;
-                    int controlTransfer = openDevice.controlTransfer(33, 9, 772, findHidInterface.getId(), bArr, 64, 1500);
-                    if (controlTransfer < 0) {
-                        controlTransfer = openDevice.controlTransfer(33, 9, 772, findHidInterface.getId(), bArr, 20, 1500);
-                    }
-                    String str2 = "90Hz";
-                    Log.i(TAG, "CV10 setPCMode " + (z ? "90Hz" : "70Hz") + " rc=" + controlTransfer);
-                    DebugLogger.logf("USB", "CV10 setRefreshMode(%s) if=%d rc=%d", z ? "90Hz" : "70Hz", Integer.valueOf(findHidInterface.getId()), Integer.valueOf(controlTransfer));
-                    if (controlTransfer >= 0) {
-                        StringBuilder append = new StringBuilder().append("已发送 ");
-                        if (!z) {
-                            str2 = "70Hz";
-                        }
-                        str = append.append(str2).append(" 模式指令 (rc=").append(controlTransfer).append(")").toString();
+                    str = "未找到 CV10 HID 接口";
+                } else {
+                    int i = 1;
+                    if (!openDevice.claimInterface(findHidInterface, true)) {
+                        str = "接管 CV10 HID 接口失败";
                     } else {
-                        str = "切屏指令返回错误 rc=" + controlTransfer;
+                        byte[] bArr = new byte[64];
+                        bArr[0] = 4;
+                        bArr[1] = 2;
+                        bArr[2] = 14;
+                        if (!z) {
+                            i = 0;
+                        }
+                        bArr[3] = (byte) i;
+                        int controlTransfer = openDevice.controlTransfer(33, 9, 772, findHidInterface.getId(), bArr, 64, 1500);
+                        if (controlTransfer < 0) {
+                            controlTransfer = openDevice.controlTransfer(33, 9, 772, findHidInterface.getId(), bArr, 20, 1500);
+                        }
+                        Log.i(TAG, "CV10 setPCMode " + (z ? "90Hz" : "70Hz") + " rc=" + controlTransfer);
+                        DebugLogger.logf("USB", "CV10 setRefreshMode(%s) if=%d rc=%d", z ? "90Hz" : "70Hz", Integer.valueOf(findHidInterface.getId()), Integer.valueOf(controlTransfer));
+                        if (controlTransfer >= 0) {
+                            str = "已发送 " + (z ? "90Hz" : "70Hz") + " 模式指令 (rc=" + controlTransfer + ")";
+                        } else {
+                            str = "切屏指令返回错误 rc=" + controlTransfer;
+                        }
+                        openDevice.releaseInterface(findHidInterface);
                     }
-                    openDevice.releaseInterface(findHidInterface);
-                    return str;
                 }
-                return "接管 CV10 HID 接口失败";
-            } finally {
                 openDevice.close();
             }
+            if (z2 || this.externalDisplayAttached) {
+                new Thread(new Runnable() { // from class: dev.pulsar.home.Cv10UsbDriver$$ExternalSyntheticLambda1
+                    @Override // java.lang.Runnable
+                    public final void run() {
+                        Cv10UsbDriver.this.m3lambda$setCv10RefreshMode$0$devpulsarhomeCv10UsbDriver();
+                    }
+                }, "Cv10ResumeAfterHz").start();
+            }
+            return str;
         }
         return "请先授予 CV10 USB 访问权限";
+    }
+
+    /* JADX INFO: Access modifiers changed from: package-private */
+    /* renamed from: lambda$setCv10RefreshMode$0$dev-pulsar-home-Cv10UsbDriver  reason: not valid java name */
+    public /* synthetic */ void m3lambda$setCv10RefreshMode$0$devpulsarhomeCv10UsbDriver() {
+        try {
+            Thread.sleep(550L);
+        } catch (InterruptedException e) {
+        }
+        ensureTrackingAlive();
     }
 
     public synchronized void setExternalDisplayAttached(boolean z) {
@@ -123,6 +139,33 @@ public final class Cv10UsbDriver implements SensorEventListener {
         }
         this.externalDisplayAttached = z;
         DebugLogger.log("USB", "externalDisplayAttached=" + z);
+        if (z && isCv10HidAlive()) {
+            return;
+        }
+        startTracking(false);
+    }
+
+    public synchronized boolean isCv10HidAlive() {
+        boolean z = false;
+        if (this.running && this.cv10Thread != null) {
+            z = this.cv10Thread.isAlive();
+        }
+        return z;
+    }
+
+    public synchronized void ensureTrackingAlive() {
+        if (this.running) {
+            if (this.cv10Thread != null && this.cv10Thread.isAlive()) {
+                return;
+            }
+            if (this.kitHidThread != null && this.kitHidThread.isAlive()) {
+                return;
+            }
+            UsbDevice findDevice = findDevice(PID_CV10);
+            if (!this.externalDisplayAttached && this.phoneImuActive && (findDevice == null || !this.usbManager.hasPermission(findDevice))) {
+                return;
+            }
+        }
         startTracking(false);
     }
 
@@ -139,7 +182,9 @@ public final class Cv10UsbDriver implements SensorEventListener {
             startCv10Hid3Dof(findDevice2);
             this.status = "CV10 3DoF USB HID 追踪中";
         } else if (this.externalDisplayAttached) {
-            VrEngineNative.resetImuToForward();
+            if (!this.cv10ImuEverReceived) {
+                VrEngineNative.resetImuToForward();
+            }
             if (findDevice2 != null) {
                 str = "CV10 外屏已连接（正视前方 · 点「授权 CV10 USB」开启 3DoF 或启动 PULSAR 6DoF）";
             } else {
@@ -167,229 +212,353 @@ public final class Cv10UsbDriver implements SensorEventListener {
         this.cv10Thread = new Thread(new Runnable() { // from class: dev.pulsar.home.Cv10UsbDriver$$ExternalSyntheticLambda0
             @Override // java.lang.Runnable
             public final void run() {
-                Cv10UsbDriver.this.m2lambda$startCv10Hid3Dof$0$devpulsarhomeCv10UsbDriver(usbDevice);
+                Cv10UsbDriver.this.m4lambda$startCv10Hid3Dof$1$devpulsarhomeCv10UsbDriver(usbDevice);
             }
         }, "Cv10Hid3Dof");
         this.cv10Thread.start();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$startCv10Hid3Dof$0$dev-pulsar-home-Cv10UsbDriver  reason: not valid java name */
-    public /* synthetic */ void m2lambda$startCv10Hid3Dof$0$devpulsarhomeCv10UsbDriver(UsbDevice usbDevice) {
+    /* JADX WARN: Removed duplicated region for block: B:151:0x02ac  */
+    /* renamed from: lambda$startCv10Hid3Dof$1$dev-pulsar-home-Cv10UsbDriver  reason: not valid java name */
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+    */
+    public /* synthetic */ void m4lambda$startCv10Hid3Dof$1$devpulsarhomeCv10UsbDriver(UsbDevice usbDevice) {
+        String str = null;
         UsbInterface usbInterface;
         UsbEndpoint usbEndpoint;
+        String str2 = null;
         UsbRequest usbRequest;
-        String str;
+        String str3;
+        String str4;
         Throwable th;
         Exception e;
-        UsbDeviceConnection openDevice = this.usbManager.openDevice(usbDevice);
-        if (openDevice == null) {
-            this.status = "打开 CV10 失败（保持正视前方）";
-            if (this.externalDisplayAttached) {
-                VrEngineNative.resetImuToForward();
-                return;
-            } else {
-                startPhoneFallbackImu();
-                return;
-            }
-        }
-        int i = 0;
-        UsbInterface usbInterface2 = null;
-        UsbEndpoint usbEndpoint2 = null;
-        while (true) {
-            int i2 = 3;
-            if (i >= usbDevice.getInterfaceCount()) {
-                break;
-            }
-            UsbInterface usbInterface3 = usbDevice.getInterface(i);
-            if (usbInterface3.getInterfaceClass() == 3) {
-                int i3 = 0;
-                while (true) {
-                    if (i3 >= usbInterface3.getEndpointCount()) {
-                        break;
-                    }
-                    UsbEndpoint endpoint = usbInterface3.getEndpoint(i3);
-                    if (endpoint.getType() == i2 && endpoint.getAddress() == 132 && endpoint.getMaxPacketSize() >= 60) {
-                        usbEndpoint2 = endpoint;
-                        usbInterface2 = usbInterface3;
-                        break;
-                    }
-                    i3++;
-                    i2 = 3;
+        String str5 = " rc=";
+        String str6 = "CV10 HID loop ended: ";
+        UsbDevice usbDevice2 = usbDevice;
+        while (this.running) {
+            if (usbDevice2 == null || !this.usbManager.hasPermission(usbDevice2)) {
+                usbDevice2 = findDevice(PID_CV10);
+                if (usbDevice2 == null) {
+                    str = str5;
+                } else if (!this.usbManager.hasPermission(usbDevice2)) {
+                    str = str5;
                 }
-                if (usbInterface2 != null) {
-                    break;
-                }
-            }
-            i++;
-        }
-        if (usbInterface2 == null) {
-            UsbInterface findHidInterface = findHidInterface(usbDevice);
-            usbEndpoint = findHidInterface != null ? findInterruptIn(findHidInterface) : null;
-            usbInterface = findHidInterface;
-        } else {
-            usbInterface = usbInterface2;
-            usbEndpoint = usbEndpoint2;
-        }
-        if (usbInterface == null || usbEndpoint == null || !openDevice.claimInterface(usbInterface, true)) {
-            openDevice.close();
-            if (this.externalDisplayAttached) {
-                VrEngineNative.resetImuToForward();
-                return;
-            } else {
-                startPhoneFallbackImu();
-                return;
-            }
-        }
-        UsbRequest usbRequest2 = new UsbRequest();
-        try {
-            try {
-            } catch (Exception eDummy) {
-                str = "CV10 HID loop ended: ";
-                usbRequest = usbRequest2;
-            }
-            if (!usbRequest2.initialize(openDevice, usbEndpoint)) {
+                this.status = "等待 CV10 USB 3DoF 恢复...";
                 try {
-                    this.status = "CV10 UsbRequest 初始化失败";
-                    try {
-                        usbRequest2.cancel();
-                    } catch (Exception e2) {
-                    }
-                    try {
-                        usbRequest2.close();
-                    } catch (Exception e3) {
-                    }
-                    openDevice.releaseInterface(usbInterface);
-                    openDevice.close();
+                    Thread.sleep(500L);
+                    str5 = str;
+                } catch (InterruptedException ex252) {
                     return;
-                } catch (Throwable th2) {
-                    th = th2;
-                    usbRequest = usbRequest2;
-                    try {
-                        usbRequest.cancel();
-                    } catch (Exception e4) {
-                    }
-                    try {
-                        usbRequest.close();
-                    } catch (Exception e5) {
-                    }
-                    openDevice.releaseInterface(usbInterface);
-                    openDevice.close();
-                    throw th;
                 }
             }
-            UsbRequest usbRequest3 = usbRequest2;
-            str = "CV10 HID loop ended: ";
-            int i4 = 60;
-            try {
-                int controlTransfer = openDevice.controlTransfer(33, 9, 773, usbInterface.getId(), new byte[]{5, 2, 0, 0, 0}, 5, 500);
-                Log.i(TAG, "CV10 enableImu 0x0305 [05 02 00 00 00] if=" + usbInterface.getId() + " rc=" + controlTransfer);
-                DebugLogger.logf("USB", "CV10 enableImu 0x0305 if=%d ep=0x%02x rc=%d", Integer.valueOf(usbInterface.getId()), Integer.valueOf(usbEndpoint.getAddress()), Integer.valueOf(controlTransfer));
-                this.status = "CV10 3DoF HID 追踪中 (if=" + usbInterface.getId() + " rc=" + controlTransfer + ")";
-                int max = Math.max(64, usbEndpoint.getMaxPacketSize());
-                ByteBuffer order = ByteBuffer.allocateDirect(max).order(ByteOrder.LITTLE_ENDIAN);
-                byte[] bArr = new byte[max];
-                int i5 = 0;
+            UsbDeviceConnection openDevice = this.usbManager.openDevice(usbDevice2);
+            if (openDevice == null) {
+                this.status = "重连 CV10 USB 中...";
                 try {
-                    while (this.running) {
-                        order.clear();
-                        usbRequest = usbRequest3;
+                    Thread.sleep(450L);
+                    usbDevice2 = null;
+                } catch (InterruptedException e2) {
+                    return;
+                }
+            } else {
+                UsbInterface usbInterface2 = null;
+                UsbEndpoint usbEndpoint2 = null;
+                int i = 0;
+                while (true) {
+                    int i2 = 3;
+                    if (i >= usbDevice2.getInterfaceCount()) {
+                        break;
+                    }
+                    UsbInterface usbInterface3 = usbDevice2.getInterface(i);
+                    if (usbInterface3.getInterfaceClass() == 3) {
+                        int i3 = 0;
+                        while (true) {
+                            if (i3 >= usbInterface3.getEndpointCount()) {
+                                break;
+                            }
+                            UsbEndpoint endpoint = usbInterface3.getEndpoint(i3);
+                            if (endpoint.getType() == i2 && endpoint.getAddress() == 132 && endpoint.getMaxPacketSize() >= 60) {
+                                usbInterface2 = usbInterface3;
+                                usbEndpoint2 = endpoint;
+                                break;
+                            }
+                            i3++;
+                            i2 = 3;
+                        }
+                        if (usbInterface2 != null) {
+                            break;
+                        }
+                    }
+                    i++;
+                }
+                if (usbInterface2 == null) {
+                    UsbInterface findHidInterface = findHidInterface(usbDevice2);
+                    usbInterface = findHidInterface;
+                    usbEndpoint = findHidInterface != null ? findInterruptIn(findHidInterface) : null;
+                } else {
+                    usbInterface = usbInterface2;
+                    usbEndpoint = usbEndpoint2;
+                }
+                if (usbInterface == null || usbEndpoint == null) {
+                    str2 = str5;
+                } else if (openDevice.claimInterface(usbInterface, true)) {
+                    UsbRequest usbRequest2 = new UsbRequest();
+                    try {
                         try {
+                        } catch (Exception e3) {
+                            e = e3;
+                            str3 = str5;
+                            str4 = str6;
+                            usbRequest = usbRequest2;
+                        }
+                        if (usbRequest2.initialize(openDevice, usbEndpoint)) {
+                            UsbRequest usbRequest3 = usbRequest2;
+                            str4 = str6;
+                            int i4 = 0;
                             try {
-                                if (usbRequest.queue(order)) {
-                                    if (openDevice.requestWait(250L) != usbRequest) {
-                                        usbRequest3 = usbRequest;
-                                        i4 = 60;
-                                    } else {
-                                        int position = order.position();
-                                        if (position >= i4) {
-                                            order.flip();
-                                            order.get(bArr, 0, position);
-                                            if (i5 < 3) {
-                                                i5++;
-                                                DebugLogger.logf("USB", "CV10 HID rx #%d len=%d b0=0x%02x b12=%d b28=%d", Integer.valueOf(i5), Integer.valueOf(position), Integer.valueOf(bArr[0] & 255), Integer.valueOf(order.getInt(12)), Integer.valueOf(order.getInt(28)));
-                                            }
-                                            VrEngineNative.feedCv10Hid(bArr, position);
+                                try {
+                                    int controlTransfer = openDevice.controlTransfer(33, 9, 773, usbInterface.getId(), new byte[]{5, 2, 0, 0, 0}, 5, 500);
+                                    Log.i(TAG, "CV10 enableImu 0x0305 [05 02 00 00 00] if=" + usbInterface.getId() + str5 + controlTransfer);
+                                    DebugLogger.logf("USB", "CV10 enableImu 0x0305 if=%d ep=0x%02x rc=%d", Integer.valueOf(usbInterface.getId()), Integer.valueOf(usbEndpoint.getAddress()), Integer.valueOf(controlTransfer));
+                                    this.status = "CV10 3DoF HID 追踪中 (if=" + usbInterface.getId() + str5 + controlTransfer + ")";
+                                    int max = Math.max(64, usbEndpoint.getMaxPacketSize());
+                                    ByteBuffer order = ByteBuffer.allocateDirect(max).order(ByteOrder.LITTLE_ENDIAN);
+                                    byte[] bArr = new byte[max];
+                                    int i5 = 0;
+                                    int i6 = 0;
+                                    boolean z = false;
+                                    while (true) {
+                                        if (!this.running) {
+                                            str3 = str5;
+                                            usbRequest = usbRequest3;
+                                            break;
                                         }
-                                        usbRequest3 = usbRequest;
-                                        i4 = 60;
+                                        if (z) {
+                                            usbRequest = usbRequest3;
+                                        } else {
+                                            try {
+                                                order.clear();
+                                                usbRequest = usbRequest3;
+                                            } catch (Exception e4) {
+                                                e = e4;
+                                                usbRequest = usbRequest3;
+                                            }
+                                            try {
+                                                try {
+                                                    if (!usbRequest.queue(order)) {
+                                                        str3 = str5;
+                                                        break;
+                                                    }
+                                                    z = true;
+                                                } catch (Throwable th2) {
+                                                    th = th2;
+                                                    th = th;
+                                                    usbRequest.cancel();
+                                                    usbRequest.close();
+                                                    openDevice.releaseInterface(usbInterface);
+                                                    openDevice.close();
+                                                    throw th;
+                                                }
+                                            } catch (Exception e5) {
+                                                e = e5;
+                                                str3 = str5;
+                                                str6 = str4;
+                                                Log.w(TAG, str6 + e.getMessage());
+                                                DebugLogger.log("USB", str6 + e.getMessage());
+                                                try {
+                                                    usbRequest.cancel();
+                                                } catch (Exception e6) {
+                                                }
+                                                try {
+                                                    usbRequest.close();
+                                                } catch (Exception e7) {
+                                                }
+                                                try {
+                                                    openDevice.releaseInterface(usbInterface);
+                                                } catch (Exception e8) {
+                                                }
+                                                try {
+                                                    openDevice.close();
+                                                } catch (Exception e9) {
+                                                }
+                                                if (this.running) {
+                                                }
+                                                usbDevice2 = null;
+                                                str5 = str3;
+                                            }
+                                        }
+                                        try {
+                                            if (openDevice.requestWait(250L) != usbRequest) {
+                                                usbRequest3 = usbRequest;
+                                            } else {
+                                                int position = order.position();
+                                                if (position >= 60) {
+                                                    order.flip();
+                                                    order.get(bArr, i4, position);
+                                                    if (i6 < 3) {
+                                                        i6++;
+                                                        str3 = str5;
+                                                        try {
+                                                            DebugLogger.logf("USB", "CV10 HID rx #%d len=%d b0=0x%02x b12=%d b28=%d", Integer.valueOf(i6), Integer.valueOf(position), Integer.valueOf(bArr[i4] & 255), Integer.valueOf(order.getInt(12)), Integer.valueOf(order.getInt(28)));
+                                                        } catch (Exception e10) {
+                                                            e = e10;
+                                                            str6 = str4;
+                                                            Log.w(TAG, str6 + e.getMessage());
+                                                            DebugLogger.log("USB", str6 + e.getMessage());
+                                                            usbRequest.cancel();
+                                                            usbRequest.close();
+                                                            openDevice.releaseInterface(usbInterface);
+                                                            openDevice.close();
+                                                            if (this.running) {
+                                                            }
+                                                            usbDevice2 = null;
+                                                            str5 = str3;
+                                                        }
+                                                    } else {
+                                                        str3 = str5;
+                                                    }
+                                                    this.cv10ImuEverReceived = true;
+                                                    VrEngineNative.feedCv10Hid(bArr, position);
+                                                } else {
+                                                    str3 = str5;
+                                                }
+                                                usbRequest3 = usbRequest;
+                                                str5 = str3;
+                                                i4 = 0;
+                                                i5 = 0;
+                                                z = false;
+                                            }
+                                        } catch (TimeoutException e11) {
+                                            str3 = str5;
+                                            i5++;
+                                            if (i5 >= 8) {
+                                                DebugLogger.log("USB", "CV10 HID 2s idle timeout, re-enabling IMU...");
+                                                break;
+                                            }
+                                            usbRequest3 = usbRequest;
+                                            str5 = str3;
+                                            i4 = 0;
+                                        }
+                                    }
+                                    try {
+                                        usbRequest.cancel();
+                                    } catch (Exception e12) {
+                                    }
+                                    try {
+                                        usbRequest.close();
+                                    } catch (Exception e13) {
+                                    }
+                                    try {
+                                        openDevice.releaseInterface(usbInterface);
+                                    } catch (Exception e14) {
+                                    }
+                                    try {
+                                        openDevice.close();
+                                        str6 = str4;
+                                    } catch (Exception e15) {
+                                        str6 = str4;
+                                    }
+                                } catch (Exception e16) {
+                                    e = e16;
+                                    str3 = str5;
+                                    usbRequest = usbRequest3;
+                                }
+                                if (this.running) {
+                                    try {
+                                        Thread.sleep(450L);
+                                    } catch (InterruptedException e17) {
+                                        return;
                                     }
                                 }
-                                break;
-                            } catch (Exception e7) {
-                                e = e7;
-                                String str2 = str;
-                                Log.w(TAG, str2 + e.getMessage());
-                                DebugLogger.log("USB", str2 + e.getMessage());
+                                usbDevice2 = null;
+                                str5 = str3;
+                            } catch (Throwable th3) {
+                                th = th3;
+                                usbRequest = usbRequest3;
+                            }
+                        } else {
+                            try {
+                                this.status = "CV10 UsbRequest 初始化失败";
+                                try {
+                                    usbRequest2.cancel();
+                                } catch (Exception e18) {
+                                }
+                                try {
+                                    usbRequest2.close();
+                                } catch (Exception e19) {
+                                }
+                                try {
+                                    openDevice.releaseInterface(usbInterface);
+                                } catch (Exception e20) {
+                                }
+                                try {
+                                    openDevice.close();
+                                } catch (Exception e21) {
+                                }
+                                usbDevice2 = null;
+                            } catch (Throwable th4) {
+                                th = th4;
+                                usbRequest = usbRequest2;
                                 try {
                                     usbRequest.cancel();
-                                } catch (Exception e8) {
+                                } catch (Exception e22) {
                                 }
                                 try {
                                     usbRequest.close();
-                                } catch (Exception e9) {
+                                } catch (Exception e23) {
                                 }
-                                openDevice.releaseInterface(usbInterface);
-                                openDevice.close();
+                                try {
+                                    openDevice.releaseInterface(usbInterface);
+                                } catch (Exception e24) {
+                                }
+                                try {
+                                    openDevice.close();
+                                } catch (Exception e25) {
+                                }
+                                throw th;
                             }
-                        } catch (Throwable th3) {
-                            th = th3;
-                            th = th;
-                            usbRequest.cancel();
-                            usbRequest.close();
-                            openDevice.releaseInterface(usbInterface);
-                            openDevice.close();
-                            throw th;
                         }
+                    } catch (Throwable th5) {
+                        th = th5;
+                        usbRequest = usbRequest2;
                     }
-                } catch (Exception e10) {
+                } else {
+                    str2 = str5;
                 }
-                usbRequest = usbRequest3;
-                try {
-                    usbRequest.close();
-                } catch (Exception e11) {
-                }
-            } catch (Exception e12) {
-                e = e12;
-                usbRequest = usbRequest3;
-            } catch (Throwable th4) {
-                th = th4;
-                usbRequest = usbRequest3;
-                th = th;
-                usbRequest.cancel();
-                usbRequest.close();
-                openDevice.releaseInterface(usbInterface);
                 openDevice.close();
-                throw th;
+                try {
+                    Thread.sleep(450L);
+                    usbDevice2 = null;
+                    str5 = str2;
+                } catch (InterruptedException e26) {
+                    return;
+                }
             }
-            openDevice.releaseInterface(usbInterface);
-            openDevice.close();
-        } catch (Throwable th5) {
-            th = th5;
-            usbRequest = usbRequest2;
         }
     }
 
     private void startKit6Dof(final UsbDevice usbDevice) {
-        this.kitHidThread = new Thread(new Runnable() { // from class: dev.pulsar.home.Cv10UsbDriver$$ExternalSyntheticLambda1
+        this.kitHidThread = new Thread(new Runnable() { // from class: dev.pulsar.home.Cv10UsbDriver$$ExternalSyntheticLambda2
             @Override // java.lang.Runnable
             public final void run() {
-                Cv10UsbDriver.this.m3lambda$startKit6Dof$1$devpulsarhomeCv10UsbDriver(usbDevice);
+                Cv10UsbDriver.this.m5lambda$startKit6Dof$2$devpulsarhomeCv10UsbDriver(usbDevice);
             }
         }, "Kit6DofHid");
         this.kitHidThread.start();
-        this.kitUvcThread = new Thread(new Runnable() { // from class: dev.pulsar.home.Cv10UsbDriver$$ExternalSyntheticLambda2
+        this.kitUvcThread = new Thread(new Runnable() { // from class: dev.pulsar.home.Cv10UsbDriver$$ExternalSyntheticLambda3
             @Override // java.lang.Runnable
             public final void run() {
-                Cv10UsbDriver.this.m4lambda$startKit6Dof$2$devpulsarhomeCv10UsbDriver(usbDevice);
+                Cv10UsbDriver.this.m6lambda$startKit6Dof$3$devpulsarhomeCv10UsbDriver(usbDevice);
             }
         }, "Kit6DofUvc");
         this.kitUvcThread.start();
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: lambda$startKit6Dof$1$dev-pulsar-home-Cv10UsbDriver  reason: not valid java name */
-    public /* synthetic */ void m3lambda$startKit6Dof$1$devpulsarhomeCv10UsbDriver(UsbDevice usbDevice) {
+    /* renamed from: lambda$startKit6Dof$2$dev-pulsar-home-Cv10UsbDriver  reason: not valid java name */
+    public /* synthetic */ void m5lambda$startKit6Dof$2$devpulsarhomeCv10UsbDriver(UsbDevice usbDevice) {
         UsbInterface usbInterface;
         UsbEndpoint findInterruptIn;
         Cv10UsbDriver cv10UsbDriver = this;
@@ -437,16 +606,16 @@ public final class Cv10UsbDriver implements SensorEventListener {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     /* JADX WARN: Removed duplicated region for block: B:110:0x0228  */
-    /* renamed from: lambda$startKit6Dof$2$dev-pulsar-home-Cv10UsbDriver  reason: not valid java name */
+    /* renamed from: lambda$startKit6Dof$3$dev-pulsar-home-Cv10UsbDriver  reason: not valid java name */
     /*
         Code decompiled incorrectly, please refer to instructions dump.
     */
-    public /* synthetic */ void m4lambda$startKit6Dof$2$devpulsarhomeCv10UsbDriver(UsbDevice usbDevice) {
+    public /* synthetic */ void m6lambda$startKit6Dof$3$devpulsarhomeCv10UsbDriver(UsbDevice usbDevice) {
+        Exception e;
+        Throwable th;
         UsbRequest[] usbRequestArr;
         int i = 0;
         int i2 = 0;
-        Exception e;
-        Throwable th;
         Cv10UsbDriver cv10UsbDriver = this;
         if (usbDevice.getInterfaceCount() < 2) {
             return;
@@ -576,8 +745,8 @@ public final class Cv10UsbDriver implements SensorEventListener {
                             usbRequest.close();
                         }
                     }
-                } catch (Exception eVuv) {
-                    Log.w(TAG, "Kit UVC stopped: " + eVuv.getMessage());
+                } catch (Exception ex748) {
+                    Log.w(TAG, "Kit UVC stopped: " + ex748.getMessage());
                     for (int i17 = 0; i17 < 8; i17++) {
                         UsbRequest usbRequest2 = usbRequestArr[i17];
                         if (usbRequest2 != null) {
@@ -588,7 +757,7 @@ public final class Cv10UsbDriver implements SensorEventListener {
                     openDevice.releaseInterface(usbInterface);
                     openDevice.close();
                 }
-            } catch (Throwable thDummy) {
+            } catch (Throwable th761) {
                 for (i = 0; i < 8; i++) {
                     UsbRequest usbRequest3 = usbRequestArr2[i];
                     if (usbRequest3 != null) {
@@ -598,13 +767,15 @@ public final class Cv10UsbDriver implements SensorEventListener {
                 }
                 openDevice.releaseInterface(usbInterface);
                 openDevice.close();
-                throw thDummy;
+                throw new RuntimeException(th761);
             }
         } catch (Exception e2) {
             e = e2;
             usbRequestArr = usbRequestArr2;
         } catch (Throwable th2) {
             th = th2;
+            while (i < 8) {
+            }
             openDevice.releaseInterface(usbInterface);
             openDevice.close();
             throw new RuntimeException(th);
