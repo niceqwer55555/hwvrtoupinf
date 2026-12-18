@@ -8,3 +8,8 @@ local.properties
 *.iml
 __pycache__/
 *.pyc
+
+# PC 串流工具编译产物（保留 .c/.h/Makefile 源码）
+pc-tool/pc_desktop_server
+pc-tool/pc_desktop_server.exe
+*.o

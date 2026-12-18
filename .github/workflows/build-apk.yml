@@ -30,11 +30,6 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: 设置 Python 3.11（PC 工具语法校验）
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
       - name: Gradle 依赖缓存（防 Maven 429 限流）
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -63,13 +58,14 @@ jobs:
             ./gradlew assembleDebug --no-daemon --refresh-dependencies
           }
 
-      - name: 打包 PC 串流工具
+      - name: 编译并打包 PC 串流工具（C 版）
         id: pc
         run: |
-          python3 -m py_compile pc-tool/pc_desktop_server.py
-          echo "PC 工具语法校验通过"
-          PC_ZIP="PULSAR-PC-Tool-$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S').zip"
-          ( cd pc-tool && zip -q "../$PC_ZIP" pc_desktop_server.py README.md 启动串流.bat start-pc-tool.sh )
+          echo "=== 校验 C 源码可编译 ==="
+          ( cd pc-tool && make clean >/dev/null 2>&1 || true && make && ./pc_desktop_server --help >/dev/null && make clean >/dev/null )
+          echo "PC 工具（C）编译校验通过"
+          PC_ZIP="PULSAR-PC-Tool-C-$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S').zip"
+          ( cd pc-tool && zip -q "../$PC_ZIP" pc_desktop_server.c Makefile README.md 启动串流.bat start-pc-tool.sh )
           ls -lh "$PC_ZIP"
           echo "path=$PC_ZIP" >> "$GITHUB_OUTPUT"
 
@@ -97,6 +93,19 @@ jobs:
           echo "vrpath=$VR_NAME" >> "$GITHUB_OUTPUT"
           echo "已生成: $VR_NAME ($(du -h "$VR_NAME" | cut -f1))"
 
+      - name: 打包当前源代码
+        id: src
+        run: |
+          SRC_ZIP="PULSAR-Source-$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M%S').zip"
+          # 打包完整源码，排除版本库缓存、构建产物与本次生成的 apk/zip
+          zip -q -r "$SRC_ZIP" . \
+            -x '.git/*' '.gradle/*' '*/.gradle/*' '*/build/*' \
+               '*.apk' '*.zip' 'release_notes.md' \
+               'pc-tool/pc_desktop_server' 'pc-tool/pc_desktop_server.exe'
+          ls -lh "$SRC_ZIP"
+          echo "path=$SRC_ZIP" >> "$GITHUB_OUTPUT"
+          echo "已生成源码包: $SRC_ZIP ($(du -h "$SRC_ZIP" | cut -f1))"
+
       - name: 生成时间戳 Tag
         id: tag
         run: |
@@ -105,33 +114,35 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "本次 Tag: $TAG"
 
-      - name: 创建 Tag 并上传 APK + PC 工具到 Release
+      - name: 创建 Tag 并上传 APK + PC 工具 + 源码到 Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.tag.outputs.tag }}
           APK: ${{ steps.apk.outputs.path }}
           VRAPK: ${{ steps.apk.outputs.vrpath }}
           PCZIP: ${{ steps.pc.outputs.path }}
+          SRCZIP: ${{ steps.src.outputs.path }}
         run: |
           cat > release_notes.md <<'EOF'
           ## 自动编译产物（新版逆向重建 v2）
 
           - 由 GitHub Actions 工作流从源码自动编译，对应官方更新版本
           - 内置华为 3.5.0.82 6DoF 运行时库（SHA-256 e0af3662... 校验通过）
-          - 官方已内置凝视点选：头控准星对准按钮约 1 秒自动触发（gazeMode + 进度环），并保留手柄控制器模型加载/按钮/摇杆/抓取 JNI
+          - 官方已内置凝视点选：头控准星对准按钮约 1 秒自动触发（gazeMode + 进度环），并保留手柄控制器模型/按钮/摇杆/抓取 JNI
           - 新增 dev.pulsar.vr 追踪器：USB UVC/IMU + 6DoF SLAM，通过本机 UDP 28082 向 Home 推送头/手位姿与控制器输入
           - 包名 dev.pulsar.home (0.1.0-arm64) / dev.pulsar.vr (0.9) / arm64-v8a / debug 签名
 
           ### 附件
           - `PULSAR-Home-*.apk` — VR 头显端（主程序，含手柄模型 HUD）
           - `PULSAR-VR-Tracker-*.apk` — VR 追踪器 companion（6DoF 数据源）
-          - `PULSAR-PC-Tool-*.zip` — PC 局域网桌面串流服务端（解压后按 README 运行，VR 端填此电脑 IP:19090）
+          - `PULSAR-PC-Tool-C-*.zip` — PC 局域网桌面串流服务端（**C 源码**，含 Makefile 与跨平台启动脚本；解压后 `make` 编译，VR 端填此电脑 IP:19090）
+          - `PULSAR-Source-*.zip` — 本仓库完整可编译源代码（含两个 module、native 伪代码、JNI 头文件）
 
           > 6DoF、手柄与串流功能需真机（VR 头显 + CV10 手柄 + 局域网 PC）实测。
           EOF
           echo "" >> release_notes.md
           echo "触发方式: ${{ github.event_name }}　提交: ${{ github.sha }}" >> release_notes.md
-          gh release create "$TAG" "$APK" "$VRAPK" "$PCZIP" \
+          gh release create "$TAG" "$APK" "$VRAPK" "$PCZIP" "$SRCZIP" \
             --repo "${{ github.repository }}" \
             --title "PULSAR Home + VR 自动编译 $TAG" \
             --notes-file release_notes.md

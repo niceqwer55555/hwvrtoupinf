@@ -10,8 +10,8 @@
 PULSAR-Home-源码/
 ├── README.md                         本说明
 ├── docs/逆向分析报告.md               完整逆向分析报告（含第九章版本更新）
-├── .github/workflows/build-apk.yml    编译 + 时间戳 tag release 工作流（含 VR APK）
-├── pc-tool/                          PC 局域网桌面串流服务端
+├── .github/workflows/build-apk.yml    编译 + 时间戳 tag release 工作流（含 VR APK + C 版 PC 工具 + 源码包）
+├── pc-tool/                          PC 局域网桌面串流服务端（纯 C，含 Makefile/跨平台启动脚本）
 ├── app/                              ── dev.pulsar.home 0.1.0-arm64（VR 显示端）
 │   └── src/main/
 │       ├── java/dev/pulsar/home/     19 个 Java 源文件（jadx，约 9900 行）
