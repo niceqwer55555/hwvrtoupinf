@@ -459,8 +459,9 @@ public final class VrHostService extends Service {
         }
         DebugLogger.logf("EGL", "initSurface OK (%dx%d target=%.1fHz)", Integer.valueOf(this.renderW), Integer.valueOf(this.renderH), Float.valueOf(this.targetRefreshHz));
         int i3 = 0;
-        final int i4 = 0;
+        int i4 = 0;
         while (true) {
+            final int i4F = i4;
             i = 5;
             if (i4 >= 5) {
                 break;
@@ -474,7 +475,7 @@ public final class VrHostService extends Service {
             surfaceTexture.setOnFrameAvailableListener(new SurfaceTexture.OnFrameAvailableListener() { // from class: dev.pulsar.home.VrHostService$$ExternalSyntheticLambda1
                 @Override // android.graphics.SurfaceTexture.OnFrameAvailableListener
                 public final void onFrameAvailable(SurfaceTexture surfaceTexture2) {
-                    VrHostService.this.m71lambda$startRenderLoop$1$devpulsarhomeVrHostService(i4, surfaceTexture2);
+                    VrHostService.this.m71lambda$startRenderLoop$1$devpulsarhomeVrHostService(i4F, surfaceTexture2);
                 }
             });
             this.winTextures[i4] = surfaceTexture;
@@ -559,7 +560,7 @@ public final class VrHostService extends Service {
             VrEngineNative.renderFrame(max);
             i5 += z2 ? 1 : 0;
             if (!DebugLogger.isEnabled()) {
-                z = z2 ? 1 : 0;
+                z = z2;
                 i2 = 0;
             } else {
                 long currentTimeMillis2 = System.currentTimeMillis();

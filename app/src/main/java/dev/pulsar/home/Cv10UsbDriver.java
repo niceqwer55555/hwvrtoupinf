@@ -181,6 +181,7 @@ public final class Cv10UsbDriver implements SensorEventListener {
         UsbRequest usbRequest;
         String str;
         Throwable th;
+        Exception e;
         UsbDeviceConnection openDevice = this.usbManager.openDevice(usbDevice);
         if (openDevice == null) {
             this.status = "打开 CV10 失败（保持正视前方）";
@@ -243,8 +244,7 @@ public final class Cv10UsbDriver implements SensorEventListener {
         UsbRequest usbRequest2 = new UsbRequest();
         try {
             try {
-            } catch (Exception e) {
-                e = e;
+            } catch (Exception eDummy) {
                 str = "CV10 HID loop ended: ";
                 usbRequest = usbRequest2;
             }
@@ -297,10 +297,6 @@ public final class Cv10UsbDriver implements SensorEventListener {
                         try {
                             try {
                                 if (usbRequest.queue(order)) {
-                                    try {
-                                    } catch (TimeoutException e6) {
-                                        usbRequest.cancel();
-                                    }
                                     if (openDevice.requestWait(250L) != usbRequest) {
                                         usbRequest3 = usbRequest;
                                         i4 = 60;
@@ -346,8 +342,6 @@ public final class Cv10UsbDriver implements SensorEventListener {
                             throw th;
                         }
                     }
-                    break;
-                    usbRequest.cancel();
                 } catch (Exception e10) {
                 }
                 usbRequest = usbRequest3;
@@ -449,8 +443,10 @@ public final class Cv10UsbDriver implements SensorEventListener {
     */
     public /* synthetic */ void m4lambda$startKit6Dof$2$devpulsarhomeCv10UsbDriver(UsbDevice usbDevice) {
         UsbRequest[] usbRequestArr;
-        int i;
-        int i2;
+        int i = 0;
+        int i2 = 0;
+        Exception e;
+        Throwable th;
         Cv10UsbDriver cv10UsbDriver = this;
         if (usbDevice.getInterfaceCount() < 2) {
             return;
@@ -580,9 +576,8 @@ public final class Cv10UsbDriver implements SensorEventListener {
                             usbRequest.close();
                         }
                     }
-                } catch (Exception e) {
-                    e = e;
-                    Log.w(TAG, "Kit UVC stopped: " + e.getMessage());
+                } catch (Exception eVuv) {
+                    Log.w(TAG, "Kit UVC stopped: " + eVuv.getMessage());
                     for (int i17 = 0; i17 < 8; i17++) {
                         UsbRequest usbRequest2 = usbRequestArr[i17];
                         if (usbRequest2 != null) {
@@ -593,8 +588,7 @@ public final class Cv10UsbDriver implements SensorEventListener {
                     openDevice.releaseInterface(usbInterface);
                     openDevice.close();
                 }
-            } catch (Throwable th) {
-                th = th;
+            } catch (Throwable thDummy) {
                 for (i = 0; i < 8; i++) {
                     UsbRequest usbRequest3 = usbRequestArr2[i];
                     if (usbRequest3 != null) {
@@ -604,18 +598,16 @@ public final class Cv10UsbDriver implements SensorEventListener {
                 }
                 openDevice.releaseInterface(usbInterface);
                 openDevice.close();
-                throw th;
+                throw thDummy;
             }
         } catch (Exception e2) {
             e = e2;
             usbRequestArr = usbRequestArr2;
         } catch (Throwable th2) {
             th = th2;
-            while (i < 8) {
-            }
             openDevice.releaseInterface(usbInterface);
             openDevice.close();
-            throw th;
+            throw new RuntimeException(th);
         }
         openDevice.releaseInterface(usbInterface);
         openDevice.close();

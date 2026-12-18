@@ -1,0 +1,5 @@
+// 根 build.gradle —— 逆向重建工程
+// Android Gradle Plugin 版本与 compileSdk 35 匹配
+plugins {
+    id 'com.android.application' version '8.6.1' apply false
+}

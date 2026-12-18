@@ -51,7 +51,7 @@ public final class CinemaPlayer {
             this.player.setOnErrorListener(new MediaPlayer.OnErrorListener() { // from class: dev.pulsar.home.CinemaPlayer$$ExternalSyntheticLambda2
                 @Override // android.media.MediaPlayer.OnErrorListener
                 public final boolean onError(MediaPlayer mediaPlayer, int i2, int i3) {
-                    return CinemaPlayer.lambda$open$2(CinemaPlayer.Callback.this, mediaPlayer, i2, i3);
+                    return CinemaPlayer.lambda$open$2(callback, mediaPlayer, i2, i3);
                 }
             });
             this.player.prepareAsync();
@@ -123,7 +123,7 @@ public final class CinemaPlayer {
     }
 
     public synchronized boolean isPlaying() {
-        boolean z;
+        boolean z = false;
         if (this.player != null && this.prepared) {
             z = this.player.isPlaying();
         }

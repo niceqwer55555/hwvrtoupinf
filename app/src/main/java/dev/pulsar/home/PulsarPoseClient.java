@@ -135,19 +135,19 @@ public final class PulsarPoseClient {
         Code decompiled incorrectly, please refer to instructions dump.
     */
     public void loop() {
-        ByteBuffer byteBuffer;
-        DatagramPacket datagramPacket;
-        long j;
-        int i;
-        char c;
-        int i2;
-        int length;
-        int i3;
-        long j2;
-        boolean z;
-        boolean z2;
-        boolean z3;
-        long j3;
+        ByteBuffer byteBuffer = null;
+        DatagramPacket datagramPacket = null;
+        long j = 0;
+        int i = 0;
+        char c = 0;
+        int i2 = 0;
+        int length = 0;
+        int i3 = 0;
+        long j2 = 0;
+        boolean z = false;
+        boolean z2 = false;
+        boolean z3 = false;
+        long j3 = 0;
         try {
             this.socket = new DatagramSocket((SocketAddress) null);
             int i4 = 1;
@@ -325,7 +325,7 @@ public final class PulsarPoseClient {
                                             this.state.hz = i16;
                                             i16 = 0;
                                         }
-                                        i4 = z2;
+                                        i4 = z2 ? 1 : 0;
                                         order = byteBuffer2;
                                         datagramPacket2 = datagramPacket3;
                                         i5 = 4;
@@ -345,7 +345,7 @@ public final class PulsarPoseClient {
                                 int i162 = i11 + 1;
                                 if (currentTimeMillis - j5 < 1000) {
                                 }
-                                i4 = z2;
+                                i4 = z2 ? 1 : 0;
                                 order = byteBuffer2;
                                 datagramPacket2 = datagramPacket3;
                                 i5 = 4;
@@ -365,7 +365,7 @@ public final class PulsarPoseClient {
                             int i1622 = i11 + 1;
                             if (currentTimeMillis - j5 < 1000) {
                             }
-                            i4 = z2;
+                            i4 = z2 ? 1 : 0;
                             order = byteBuffer2;
                             datagramPacket2 = datagramPacket3;
                             i5 = 4;

@@ -412,7 +412,8 @@ public final class VrHudOverlay {
             }));
             return;
         }
-        if (Math.max(0, Math.min(STEREO_NAMES.length - 1, this.status.phoneStereoMode)) != 0) {
+        max = Math.max(0, Math.min(STEREO_NAMES.length - 1, this.status.phoneStereoMode));
+        if (max != 0) {
             str = "3D · " + STEREO_NAMES[max];
         } else {
             str = this.status.phonePortrait ? "9:16 竖屏" : "16:9 横屏";
@@ -428,13 +429,14 @@ public final class VrHudOverlay {
         }
         String[][] strArr5 = {strArr, strArr2, strArr3, strArr4, new String[]{"dock_pulsar", "6DoF联动", str2}, new String[]{"dock_cfg", "设置", (this.status.hz90 ? "90Hz" : "70Hz") + " · " + String.format(Locale.ROOT, "%.0fmm", Float.valueOf(this.status.ipdMm))}};
         final int[] iArr = {0, 1, 2, 3, 4, 5};
-        final int i = 0;
+        int i = 0;
         while (i < 6) {
+            final int iF = i;
             float f = 76.0f + (i * 244.0f);
             this.buttons.add(new ButtonItem(strArr5[i][0], strArr5[i][1], strArr5[i][2], new RectF(f, 556.0f, 226.0f + f, 682.0f), (i == 0 && this.activeDrawer == 0) || (i > 0 && this.activeDrawer == iArr[i]) || (i == 4 && this.status.pulsarConnected), i == 4 && this.status.pulsarConnected, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda11
                 @Override // java.lang.Runnable
                 public final void run() {
-                    VrHudOverlay.this.m93lambda$rebuildLayout$2$devpulsarhomeVrHudOverlay(i, iArr);
+                    VrHudOverlay.this.m93lambda$rebuildLayout$2$devpulsarhomeVrHudOverlay(iF, iArr);
                 }
             }));
             i++;
@@ -449,7 +451,7 @@ public final class VrHudOverlay {
                     addRowButtons(252.0f, strArr6, zArr, new Runnable[]{new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda19
                         @Override // java.lang.Runnable
                         public final void run() {
-                            VrHudOverlay.Actions.this.onTogglePcStream();
+                            VrHudOverlay.this.actions.onTogglePcStream();
                         }
                     }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda20
                         @Override // java.lang.Runnable
@@ -479,12 +481,12 @@ public final class VrHudOverlay {
                     }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda24
                         @Override // java.lang.Runnable
                         public final void run() {
-                            VrHudOverlay.Actions.this.onToggleRequirePulsar();
+                            VrHudOverlay.this.actions.onToggleRequirePulsar();
                         }
                     }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda25
                         @Override // java.lang.Runnable
                         public final void run() {
-                            VrHudOverlay.Actions.this.onToggleGazeMode();
+                            VrHudOverlay.this.actions.onToggleGazeMode();
                         }
                     }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda26
                         @Override // java.lang.Runnable
@@ -521,7 +523,7 @@ public final class VrHudOverlay {
                     }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda31
                         @Override // java.lang.Runnable
                         public final void run() {
-                            VrHudOverlay.Actions.this.onToggleDistortion();
+                            VrHudOverlay.this.actions.onToggleDistortion();
                         }
                     }});
                     addRowButtons(280.0f, new String[][]{new String[]{"cfg_dm", "屏幕拉近", String.format(Locale.ROOT, "%.1f m", Float.valueOf(this.status.screenDist))}, new String[]{"cfg_dp", "屏幕推远", "1.4~4.5 m"}, new String[]{"cfg_wm", "屏幕缩小", String.format(Locale.ROOT, "宽 %.1f m", Float.valueOf(this.status.screenWidth))}, new String[]{"cfg_wp", "屏幕放大", "1.2~4.5 m"}, new String[]{"cfg_cv", String.format(Locale.ROOT, "弧度 %.0f%%", Float.valueOf(this.status.screenCurve * 100.0f)), "循环切换"}, new String[]{"cfg_hide", "▼ 收起菜单", "纯净观影"}}, new boolean[]{false, false, false, false, false, false}, new Runnable[]{new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda33
@@ -571,17 +573,17 @@ public final class VrHudOverlay {
                     }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda40
                         @Override // java.lang.Runnable
                         public final void run() {
-                            VrHudOverlay.Actions.this.onToggleDebugLogging();
+                            VrHudOverlay.this.actions.onToggleDebugLogging();
                         }
                     }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda41
                         @Override // java.lang.Runnable
                         public final void run() {
-                            VrHudOverlay.Actions.this.onMarkDebugAnomaly();
+                            VrHudOverlay.this.actions.onMarkDebugAnomaly();
                         }
                     }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda42
                         @Override // java.lang.Runnable
                         public final void run() {
-                            VrHudOverlay.Actions.this.onExportDebugSnapshot();
+                            VrHudOverlay.this.actions.onExportDebugSnapshot();
                         }
                     }});
                     return;
@@ -603,7 +605,7 @@ public final class VrHudOverlay {
             addRowButtons(168.0f, strArr11, zArr3, new Runnable[]{new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda10
                 @Override // java.lang.Runnable
                 public final void run() {
-                    VrHudOverlay.Actions.this.onCinemaPlayPause();
+                    VrHudOverlay.this.actions.onCinemaPlayPause();
                 }
             }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda12
                 @Override // java.lang.Runnable
@@ -618,37 +620,38 @@ public final class VrHudOverlay {
             }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda14
                 @Override // java.lang.Runnable
                 public final void run() {
-                    VrHudOverlay.Actions.this.onCycleCinemaLockMode();
+                    VrHudOverlay.this.actions.onCycleCinemaLockMode();
                 }
             }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda15
                 @Override // java.lang.Runnable
                 public final void run() {
-                    VrHudOverlay.Actions.this.onToggleCinemaDim();
+                    VrHudOverlay.this.actions.onToggleCinemaDim();
                 }
             }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda16
                 @Override // java.lang.Runnable
                 public final void run() {
-                    VrHudOverlay.Actions.this.onOpenSystemVideoPicker();
+                    VrHudOverlay.this.actions.onOpenSystemVideoPicker();
                 }
             }});
-            String[][] strArr12 = new String[STEREO_NAMES.length];
+            String[][] strArr12 = new String[STEREO_NAMES.length][];
             boolean[] zArr4 = new boolean[STEREO_NAMES.length];
             Runnable[] runnableArr = new Runnable[STEREO_NAMES.length];
-            final int i2 = 0;
+            int i2 = 0;
             while (i2 < STEREO_NAMES.length) {
+                final int i2F = i2;
                 strArr12[i2] = new String[]{"st_" + i2, STEREO_NAMES[i2], null};
                 zArr4[i2] = this.status.stereoMode == i2;
                 runnableArr[i2] = new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda17
                     @Override // java.lang.Runnable
                     public final void run() {
-                        VrHudOverlay.this.m89lambda$rebuildLayout$16$devpulsarhomeVrHudOverlay(i2);
+                        VrHudOverlay.this.m89lambda$rebuildLayout$16$devpulsarhomeVrHudOverlay(i2F);
                     }
                 };
                 i2++;
             }
             addRowButtons(282.0f, strArr12, zArr4, runnableArr);
             int max3 = Math.max(1, this.localVideos.size());
-            String[][] strArr13 = new String[max3];
+            String[][] strArr13 = new String[max3][];
             boolean[] zArr5 = new boolean[max3];
             Runnable[] runnableArr2 = new Runnable[max3];
             if (this.localVideos.isEmpty()) {
@@ -658,7 +661,7 @@ public final class VrHudOverlay {
                 runnableArr2[0] = new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda16
                     @Override // java.lang.Runnable
                     public final void run() {
-                        VrHudOverlay.Actions.this.onOpenSystemVideoPicker();
+                        VrHudOverlay.this.actions.onOpenSystemVideoPicker();
                     }
                 };
             } else {
@@ -690,7 +693,7 @@ public final class VrHudOverlay {
         addRowButtons(168.0f, strArr14, zArr6, new Runnable[]{new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda21
             @Override // java.lang.Runnable
             public final void run() {
-                VrHudOverlay.Actions.this.onTogglePhoneScreen();
+                VrHudOverlay.this.actions.onTogglePhoneScreen();
             }
         }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda32
             @Override // java.lang.Runnable
@@ -705,12 +708,12 @@ public final class VrHudOverlay {
         }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda14
             @Override // java.lang.Runnable
             public final void run() {
-                VrHudOverlay.Actions.this.onCycleCinemaLockMode();
+                VrHudOverlay.this.actions.onCycleCinemaLockMode();
             }
         }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda44
             @Override // java.lang.Runnable
             public final void run() {
-                VrHudOverlay.Actions.this.onToggleScreenInteract();
+                VrHudOverlay.this.actions.onToggleScreenInteract();
             }
         }});
         addRowButtons(280.0f, new String[][]{new String[]{"p3d_0", "2D 原画", "退出 3D"}, new String[]{"p3d_1", "左右半宽", "Half-SBS"}, new String[]{"p3d_2", "左右全宽", "Full-SBS"}, new String[]{"p3d_3", "上下半高", "Half-OU"}, new String[]{"p3d_4", "上下全高", "Full-OU"}, new String[]{"p3d_5", "VR180", "180° 左右3D"}}, new boolean[]{this.status.phoneStereoMode == 0, this.status.phoneStereoMode == 1, this.status.phoneStereoMode == 2, this.status.phoneStereoMode == 3, this.status.phoneStereoMode == 4, this.status.phoneStereoMode == 5}, new Runnable[]{new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda45
@@ -766,17 +769,17 @@ public final class VrHudOverlay {
         }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda6
             @Override // java.lang.Runnable
             public final void run() {
-                VrHudOverlay.Actions.this.onTogglePhoneSwapEyes();
+                VrHudOverlay.this.actions.onTogglePhoneSwapEyes();
             }
         }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda7
             @Override // java.lang.Runnable
             public final void run() {
-                VrHudOverlay.Actions.this.onTogglePhoneCrop169();
+                VrHudOverlay.this.actions.onTogglePhoneCrop169();
             }
         }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda8
             @Override // java.lang.Runnable
             public final void run() {
-                VrHudOverlay.Actions.this.onPhoneBack();
+                VrHudOverlay.this.actions.onPhoneBack();
             }
         }, new Runnable() { // from class: dev.pulsar.home.VrHudOverlay$$ExternalSyntheticLambda9
             @Override // java.lang.Runnable

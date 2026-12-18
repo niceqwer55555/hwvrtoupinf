@@ -105,6 +105,11 @@ public final class PcDesktopClient {
                     }
                 }
             }
+        } catch (Exception e) {
+            if (this.running) {
+                Log.w(TAG, "PC stream closed: " + e.getMessage());
+                Log.w(TAG, "PC stream error", e);
+            }
         } finally {
             cleanup();
         }

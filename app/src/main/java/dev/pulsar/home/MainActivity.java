@@ -192,7 +192,8 @@ public final class MainActivity extends Activity {
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         String[] strArr = {"常用", "投屏/3D", "本地/PC", "触控板", "调试"};
-        for (final int i = 0; i < 5; i++) {
+        for (int i = 0; i < 5; i++) {
+            final int iF = i;
             Button button = new Button(this);
             button.setText(strArr[i]);
             button.setAllCaps(false);
@@ -203,7 +204,7 @@ public final class MainActivity extends Activity {
             button.setOnClickListener(new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda49
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.m65lambda$onCreate$1$devpulsarhomeMainActivity(i, view);
+                    MainActivity.this.m65lambda$onCreate$1$devpulsarhomeMainActivity(iF, view);
                 }
             });
             this.tabButtons[i] = button;
@@ -376,14 +377,15 @@ public final class MainActivity extends Activity {
         card.addView(subLabel("观影画面稳定模式（自动记忆）："));
         LinearLayout row2 = row();
         String[] strArr = {"空间悬停 3DoF", "云台柔跟(防晕)", "绝对锁屏 0DoF"};
-        for (final int i = 0; i < 3; i++) {
+        for (int i = 0; i < 3; i++) {
+            final int iF = i;
             View btn = btn(strArr[i], new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda25
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.m53lambda$buildHomeTab$8$devpulsarhomeMainActivity(i, view);
+                    MainActivity.this.m53lambda$buildHomeTab$8$devpulsarhomeMainActivity(iF, view);
                 }
             });
-            this.lockModeButtons[i] = btn;
+            this.lockModeButtons[i] = (Button) btn;
             row2.addView(btn, weightLp());
         }
         card.addView(row2);
@@ -991,12 +993,13 @@ public final class MainActivity extends Activity {
         final String[] strArr = {"2D", "左右半宽", "左右全宽", "上下半高", "上下全高", "VR180", "VR360", "360上下3D"};
         LinearLayout row = row();
         LinearLayout row2 = row();
-        final int i = 0;
+        int i = 0;
         while (i < 8) {
+            final int iF = i;
             Button btn = btn(strArr[i], new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda61
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.m6lambda$buildAppWallTab$52$devpulsarhomeMainActivity(i, strArr, view);
+                    MainActivity.this.m6lambda$buildAppWallTab$52$devpulsarhomeMainActivity(iF, strArr, view);
                 }
             });
             this.phone3dButtons[i] = btn;
@@ -1184,7 +1187,7 @@ public final class MainActivity extends Activity {
         ScrollView scrollView = new ScrollView(this);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        final int i = 0;
+        int i = 0;
         linearLayout.setPadding(0, dp(8), 0, dp(16));
         HomePrefs load = HomePrefs.load(this);
         LinearLayout card = card("本地 3D / VR 视频播放器", "播放手机本地下载的 3D 电影（看 YouTube/B站请切「投屏/3D」页）");
@@ -1226,10 +1229,11 @@ public final class MainActivity extends Activity {
         LinearLayout row3 = row();
         LinearLayout row4 = row();
         while (i < 8) {
+            final int iF = i;
             (i < 4 ? row3 : row4).addView(btn(strArr[i], new View.OnClickListener() { // from class: dev.pulsar.home.MainActivity$$ExternalSyntheticLambda98
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    MainActivity.this.m17lambda$buildCinemaPcTab$72$devpulsarhomeMainActivity(i, strArr, view);
+                    MainActivity.this.m17lambda$buildCinemaPcTab$72$devpulsarhomeMainActivity(iF, strArr, view);
                 }
             }), weightLp());
             i++;
