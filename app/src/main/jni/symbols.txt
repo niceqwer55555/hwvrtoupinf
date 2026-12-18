@@ -1,0 +1,731 @@
+0000000000071414 T __cxa_allocate_dependent_exception
+00000000000712f4 T __cxa_allocate_exception
+0000000000071344 T __cxa_begin_catch
+0000000000072738 T __cxa_call_unexpected
+00000000000716d4 T __cxa_current_exception_type
+000000000007183c T __cxa_current_primary_exception
+0000000000071678 T __cxa_decrement_exception_refcount
+000000000004e148 T __cxa_deleted_virtual
+0000000000050e80 T __cxa_demangle
+0000000000071574 T __cxa_end_catch
+0000000000071450 T __cxa_free_dependent_exception
+00000000000713f0 T __cxa_free_exception
+0000000000071568 T __cxa_get_exception_ptr
+000000000004e0e8 T __cxa_get_globals
+000000000004e10c T __cxa_get_globals_fast
+000000000004dd18 T __cxa_guard_abort
+000000000004db40 T __cxa_guard_acquire
+000000000004dc70 T __cxa_guard_release
+0000000000071810 T __cxa_increment_exception_refcount
+0000000000086290 B __cxa_new_handler
+000000000004e130 T __cxa_pure_virtual
+000000000007172c T __cxa_rethrow
+00000000000718c8 T __cxa_rethrow_primary_exception
+0000000000085ca0 D __cxa_terminate_handler
+0000000000071458 T __cxa_throw
+0000000000071a6c T __cxa_uncaught_exception
+0000000000071a9c T __cxa_uncaught_exceptions
+0000000000085ca8 D __cxa_unexpected_handler
+000000000004e8e8 T __dynamic_cast
+0000000000072c64 W __emutls_get_address
+0000000000071f84 T __gxx_personality_v0
+00000000000396c4 T Java_dev_pulsar_home_VrEngineNative_configureWindow
+00000000000394d0 T Java_dev_pulsar_home_VrEngineNative_create
+000000000003a144 T Java_dev_pulsar_home_VrEngineNative_feedCv10Hid
+0000000000039edc T Java_dev_pulsar_home_VrEngineNative_feedExternalHand6Dof
+0000000000039d90 T Java_dev_pulsar_home_VrEngineNative_feedExternalHead6Dof
+000000000003a0fc T Java_dev_pulsar_home_VrEngineNative_feedImu
+000000000003a498 T Java_dev_pulsar_home_VrEngineNative_getHoveredHit
+000000000003a210 T Java_dev_pulsar_home_VrEngineNative_getImuDebug
+000000000003a0a8 T Java_dev_pulsar_home_VrEngineNative_getTrackingState
+000000000003959c T Java_dev_pulsar_home_VrEngineNative_getWindowTexture
+0000000000039520 T Java_dev_pulsar_home_VrEngineNative_initSurface
+000000000003a550 T Java_dev_pulsar_home_VrEngineNative_load6DofRuntime
+0000000000039d3c T Java_dev_pulsar_home_VrEngineNative_notifyPointerActivity
+000000000003a7c8 T Java_dev_pulsar_home_VrEngineNative_push6DofImu
+000000000003a908 T Java_dev_pulsar_home_VrEngineNative_push6DofStereo
+000000000003a304 T Java_dev_pulsar_home_VrEngineNative_recenter
+0000000000039588 T Java_dev_pulsar_home_VrEngineNative_releaseSurface
+000000000003a484 T Java_dev_pulsar_home_VrEngineNative_renderFrame
+0000000000039ba4 T Java_dev_pulsar_home_VrEngineNative_resetImuToForward
+00000000000399cc T Java_dev_pulsar_home_VrEngineNative_setCinemaLockConfig
+000000000003987c T Java_dev_pulsar_home_VrEngineNative_setOptics
+0000000000039c1c T Java_dev_pulsar_home_VrEngineNative_setPointerAngles
+0000000000039c8c T Java_dev_pulsar_home_VrEngineNative_setPointerOptions
+000000000003997c T Java_dev_pulsar_home_VrEngineNative_setStabilization
+000000000003a020 T Java_dev_pulsar_home_VrEngineNative_setTrackingOptions
+00000000000395c4 T Java_dev_pulsar_home_VrEngineNative_setWindowTexMatrix
+00000000000397e0 T Java_dev_pulsar_home_VrEngineNative_setWindowUvCrop
+000000000003a6f0 T Java_dev_pulsar_home_VrEngineNative_start6DofSlam
+000000000003aa18 T Java_dev_pulsar_home_VrEngineNative_stop6Dof
+000000000007115c W operator delete[](void*)
+000000000007116c W operator delete[](void*, unsigned long)
+00000000000712ac W operator delete[](void*, unsigned long, std::align_val_t)
+0000000000071164 W operator delete[](void*, std::nothrow_t const&)
+000000000007129c W operator delete[](void*, std::align_val_t)
+00000000000712a4 W operator delete[](void*, std::align_val_t, std::nothrow_t const&)
+0000000000071144 W operator delete(void*)
+0000000000071154 W operator delete(void*, unsigned long)
+0000000000071290 W operator delete(void*, unsigned long, std::align_val_t)
+000000000007114c W operator delete(void*, std::nothrow_t const&)
+0000000000071280 W operator delete(void*, std::align_val_t)
+0000000000071288 W operator delete(void*, std::align_val_t, std::nothrow_t const&)
+000000000004116c W ph::Pulsar6DofRuntime::cbGetValue(void*, char const*, unsigned long, void*)
+0000000000041160 W ph::Pulsar6DofRuntime::cbSetValue(void*, char const*, unsigned long, void const*)
+000000000003ded8 W ph::Pulsar6DofRuntime::loadLibraries(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+000000000003e824 W ph::Pulsar6DofRuntime::pushStereoAFrame(unsigned long, unsigned int, unsigned char const*, unsigned char const*)
+00000000000412c0 W ph::Pulsar6DofRuntime::cbNoop(void*, void*)
+00000000000412c8 W ph::Pulsar6DofRuntime::queryPose(unsigned long, bool)
+000000000003e614 W ph::Pulsar6DofRuntime::startSlam(unsigned char const*, unsigned long)
+000000000003f194 W ph::Quat::fromAxisAngle(ph::Vec3 const&, float)
+000000000003b270 W ph::VrEngine::releaseEgl()
+000000000003bb0c W ph::VrEngine::renderFrame(float)
+000000000003f7f8 W ph::VrEngine::drawWindowMesh(ph::SpatialWindow const&, ph::Mat4 const&, ph::Vec3 const&, int)
+000000000003ea8c W ph::VrEngine::initGlResources()
+000000000003b094 W ph::VrEngine::initEgl(ANativeWindow*, int, int)
+000000000003abfc W ph::VrEngine::VrEngine()
+000000000003b9cc W ph::ImuFusion::feedCv10Hid60(unsigned char const*, int)
+000000000003f228 W ph::ImuFusion::sampleForRender(float)
+000000000003b2e4 W ph::ImuFusion::update(long, ph::Vec3 const&, ph::Vec3 const&)
+00000000000401c8 W ph::ImuFusion::stripRoll(ph::Quat const&)
+0000000000071104 W operator new[](unsigned long)
+000000000007110c W operator new[](unsigned long, std::nothrow_t const&)
+0000000000071240 W operator new[](unsigned long, std::align_val_t)
+0000000000071248 W operator new[](unsigned long, std::align_val_t, std::nothrow_t const&)
+00000000000403b4 W ph::SpatialWindow::intersectRay(ph::Vec3 const&, ph::Vec3 const&, ph::Vec3 const&, float&, float&, ph::Vec3&) const
+000000000003fff4 W ph::SpatialWindow::center(ph::Vec3 const&) const
+000000000003f760 W ph::Mat4::operator*(ph::Mat4 const&) const
+000000000003f128 W ph::Quat::yaw() const
+00000000000502f8 T std::bad_typeid::what() const
+000000000004e320 T std::logic_error::what() const
+000000000004e1d0 T std::bad_exception::what() const
+000000000004e3c4 T std::runtime_error::what() const
+000000000004d774 T std::nested_exception::rethrow_nested() const
+000000000004e278 T std::bad_array_new_length::what() const
+000000000004b2d4 T std::__ndk1::error_code::message() const
+000000000004d818 T std::__ndk1::bad_weak_ptr::what() const
+00000000000430c0 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::find_last_of(char const*, unsigned long, unsigned long) const
+0000000000042730 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::find_first_of(char const*, unsigned long, unsigned long) const
+00000000000420f4 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::find_last_not_of(char const*, unsigned long, unsigned long) const
+00000000000421c4 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::find_first_not_of(char const*, unsigned long, unsigned long) const
+00000000000424f8 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::at(unsigned long) const
+0000000000042e2c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::copy(char*, unsigned long, unsigned long) const
+0000000000042f64 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::find(char, unsigned long) const
+0000000000043a80 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::find(char const*, unsigned long, unsigned long) const
+000000000004353c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::rfind(char, unsigned long) const
+0000000000041e74 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::rfind(char const*, unsigned long, unsigned long) const
+0000000000043954 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::compare(unsigned long, unsigned long, char const*) const
+00000000000438c0 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::compare(unsigned long, unsigned long, char const*, unsigned long) const
+0000000000043b50 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::compare(unsigned long, unsigned long, std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long, unsigned long) const
+0000000000043840 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::compare(char const*) const
+000000000004566c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::find_last_of(wchar_t const*, unsigned long, unsigned long) const
+0000000000044d70 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::find_first_of(wchar_t const*, unsigned long, unsigned long) const
+000000000004471c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::find_last_not_of(wchar_t const*, unsigned long, unsigned long) const
+00000000000447e4 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::find_first_not_of(wchar_t const*, unsigned long, unsigned long) const
+0000000000044c04 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::at(unsigned long) const
+0000000000045364 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::copy(wchar_t*, unsigned long, unsigned long) const
+00000000000461f0 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::find(wchar_t const*, unsigned long, unsigned long) const
+00000000000454bc W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::find(wchar_t, unsigned long) const
+000000000004445c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::rfind(wchar_t const*, unsigned long, unsigned long) const
+0000000000045b2c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::rfind(wchar_t, unsigned long) const
+0000000000046094 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::compare(unsigned long, unsigned long, wchar_t const*) const
+0000000000045ff8 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::compare(unsigned long, unsigned long, wchar_t const*, unsigned long) const
+00000000000462d0 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::compare(unsigned long, unsigned long, std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long, unsigned long) const
+0000000000045f4c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::compare(wchar_t const*) const
+000000000004bb68 T std::__ndk1::error_category::equivalent(int, std::__ndk1::error_condition const&) const
+000000000004bbac T std::__ndk1::error_category::equivalent(std::__ndk1::error_code const&, int) const
+000000000004bb54 T std::__ndk1::error_category::default_error_condition(int) const
+000000000004b2b8 T std::__ndk1::error_condition::message() const
+000000000004da48 T std::__ndk1::__shared_weak_count::__get_deleter(std::type_info const&) const
+0000000000046938 T std::__ndk1::__basic_string_common<true>::__throw_length_error() const
+0000000000046950 T std::__ndk1::__basic_string_common<true>::__throw_out_of_range() const
+000000000005029c T std::bad_cast::what() const
+000000000004e224 T std::bad_alloc::what() const
+000000000004e194 T std::exception::what() const
+00000000000502ac T std::bad_typeid::bad_typeid()
+00000000000502ac T std::bad_typeid::bad_typeid()
+00000000000502cc T std::bad_typeid::~bad_typeid()
+00000000000502c4 T std::bad_typeid::~bad_typeid()
+00000000000502c4 T std::bad_typeid::~bad_typeid()
+00000000000417b0 T std::logic_error::operator=(std::logic_error const&)
+00000000000416f0 T std::logic_error::logic_error(char const*)
+000000000004165c T std::logic_error::logic_error(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+0000000000041778 T std::logic_error::logic_error(std::logic_error const&)
+00000000000416f0 T std::logic_error::logic_error(char const*)
+000000000004165c T std::logic_error::logic_error(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+0000000000041778 T std::logic_error::logic_error(std::logic_error const&)
+000000000004e2f4 T std::logic_error::~logic_error()
+000000000004e288 T std::logic_error::~logic_error()
+000000000004e288 T std::logic_error::~logic_error()
+000000000004e480 T std::range_error::~range_error()
+000000000004e32c T std::range_error::~range_error()
+000000000004e32c T std::range_error::~range_error()
+000000000004e3d0 T std::domain_error::~domain_error()
+000000000004e288 T std::domain_error::~domain_error()
+000000000004e288 T std::domain_error::~domain_error()
+000000000004e428 T std::length_error::~length_error()
+000000000004e288 T std::length_error::~length_error()
+000000000004e288 T std::length_error::~length_error()
+000000000004e454 T std::out_of_range::~out_of_range()
+000000000004e288 T std::out_of_range::~out_of_range()
+000000000004e288 T std::out_of_range::~out_of_range()
+000000000004e1a4 T std::bad_exception::~bad_exception()
+000000000004e160 T std::bad_exception::~bad_exception()
+000000000004e160 T std::bad_exception::~bad_exception()
+000000000004d678 T std::exception_ptr::operator=(std::exception_ptr const&)
+000000000004d660 T std::exception_ptr::exception_ptr(std::exception_ptr const&)
+000000000004d660 T std::exception_ptr::exception_ptr(std::exception_ptr const&)
+000000000004d654 T std::exception_ptr::~exception_ptr()
+000000000004d654 T std::exception_ptr::~exception_ptr()
+0000000000041974 T std::runtime_error::operator=(std::runtime_error const&)
+00000000000418b4 T std::runtime_error::runtime_error(char const*)
+0000000000041820 T std::runtime_error::runtime_error(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+000000000004193c T std::runtime_error::runtime_error(std::runtime_error const&)
+00000000000418b4 T std::runtime_error::runtime_error(char const*)
+0000000000041820 T std::runtime_error::runtime_error(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+000000000004193c T std::runtime_error::runtime_error(std::runtime_error const&)
+000000000004e398 T std::runtime_error::~runtime_error()
+000000000004e32c T std::runtime_error::~runtime_error()
+000000000004e32c T std::runtime_error::~runtime_error()
+000000000004e4ac T std::overflow_error::~overflow_error()
+000000000004e32c T std::overflow_error::~overflow_error()
+000000000004e32c T std::overflow_error::~overflow_error()
+000000000004e4d8 T std::underflow_error::~underflow_error()
+000000000004e32c T std::underflow_error::~underflow_error()
+000000000004e32c T std::underflow_error::~underflow_error()
+000000000004e3fc T std::invalid_argument::~invalid_argument()
+000000000004e288 T std::invalid_argument::~invalid_argument()
+000000000004e288 T std::invalid_argument::~invalid_argument()
+000000000004d6c8 T std::nested_exception::nested_exception()
+000000000004d6c8 T std::nested_exception::nested_exception()
+000000000004d748 T std::nested_exception::~nested_exception()
+000000000004d730 T std::nested_exception::~nested_exception()
+000000000004d730 T std::nested_exception::~nested_exception()
+000000000004e234 T std::bad_array_new_length::bad_array_new_length()
+000000000004e234 T std::bad_array_new_length::bad_array_new_length()
+000000000004e24c T std::bad_array_new_length::~bad_array_new_length()
+000000000004e160 T std::bad_array_new_length::~bad_array_new_length()
+000000000004e160 T std::bad_array_new_length::~bad_array_new_length()
+0000000000049c08 T std::__ndk1::to_wstring(double)
+0000000000049de4 T std::__ndk1::to_wstring(long double)
+0000000000049a28 T std::__ndk1::to_wstring(float)
+0000000000048728 T std::__ndk1::to_wstring(int)
+0000000000048eb0 T std::__ndk1::to_wstring(unsigned int)
+0000000000048908 T std::__ndk1::to_wstring(long)
+000000000004901c T std::__ndk1::to_wstring(unsigned long)
+0000000000048bdc T std::__ndk1::to_wstring(long long)
+0000000000049290 T std::__ndk1::to_wstring(unsigned long long)
+000000000004be84 T std::__ndk1::this_thread::sleep_for(std::__ndk1::chrono::duration<long long, std::__ndk1::ratio<1l, 1000000000l> > const&)
+000000000004ab24 T std::__ndk1::timed_mutex::lock()
+000000000004ac50 T std::__ndk1::timed_mutex::unlock()
+000000000004abe0 T std::__ndk1::timed_mutex::try_lock()
+000000000004aab4 T std::__ndk1::timed_mutex::timed_mutex()
+000000000004aab4 T std::__ndk1::timed_mutex::timed_mutex()
+000000000004aad0 T std::__ndk1::timed_mutex::~timed_mutex()
+000000000004aad0 T std::__ndk1::timed_mutex::~timed_mutex()
+000000000004d7ec T std::__ndk1::bad_weak_ptr::~bad_weak_ptr()
+000000000004d7e4 T std::__ndk1::bad_weak_ptr::~bad_weak_ptr()
+000000000004d7e4 T std::__ndk1::bad_weak_ptr::~bad_weak_ptr()
+0000000000041d28 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::__grow_by_and_replace(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, char const*)
+00000000000439f8 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::at(unsigned long)
+00000000000241c0 V std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::npos
+00000000000436c8 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::erase(unsigned long, unsigned long)
+00000000000433b0 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::append(unsigned long, char)
+0000000000043e20 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::append(char const*)
+0000000000042c54 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::append(char const*, unsigned long)
+00000000000437f0 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::append(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long, unsigned long)
+000000000004358c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::assign(unsigned long, char)
+0000000000043a3c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::assign(char const*)
+00000000000429b8 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::assign(char const*, unsigned long)
+0000000000042ddc W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::assign(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long, unsigned long)
+0000000000042fd4 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::__init(unsigned long, char)
+0000000000042458 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::__init(char const*, unsigned long)
+0000000000041f2c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::__init(char const*, unsigned long, unsigned long)
+0000000000042264 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::insert(unsigned long, unsigned long, char)
+0000000000043074 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::insert(unsigned long, char const*)
+000000000004253c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::insert(unsigned long, char const*, unsigned long)
+00000000000440ac W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::insert(unsigned long, std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long, unsigned long)
+0000000000043eac W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::insert(std::__ndk1::__wrap_iter<char const*>, char)
+0000000000044060 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::resize(unsigned long, char)
+00000000000427ac W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::replace(unsigned long, unsigned long, unsigned long, char)
+0000000000042074 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::replace(unsigned long, unsigned long, char const*)
+0000000000041a38 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::replace(unsigned long, unsigned long, char const*, unsigned long)
+0000000000043e5c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::replace(unsigned long, unsigned long, std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long, unsigned long)
+0000000000042af0 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::reserve(unsigned long)
+000000000004315c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::__grow_by(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long)
+0000000000043280 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::push_back(char)
+000000000004241c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::operator=(char)
+0000000000043c00 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::operator=(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+0000000000041fbc W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::basic_string(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+0000000000042e9c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::basic_string(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long, unsigned long, std::__ndk1::allocator<char> const&)
+00000000000420c8 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::basic_string(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, std::__ndk1::allocator<char> const&)
+0000000000041fbc W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::basic_string(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+0000000000042e9c W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::basic_string(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long, unsigned long, std::__ndk1::allocator<char> const&)
+00000000000420c8 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::basic_string(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, std::__ndk1::allocator<char> const&)
+00000000000421ac W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::~basic_string()
+00000000000421ac W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >::~basic_string()
+00000000000442ec W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::__grow_by_and_replace(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, wchar_t const*)
+0000000000046164 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::at(unsigned long)
+00000000000241c8 V std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::npos
+0000000000045cf8 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::erase(unsigned long, unsigned long)
+0000000000045968 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::append(unsigned long, wchar_t)
+0000000000046568 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::append(wchar_t const*)
+0000000000045220 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::append(wchar_t const*, unsigned long)
+0000000000045e28 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::append(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long, unsigned long)
+0000000000045b84 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::assign(unsigned long, wchar_t)
+00000000000461ac W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::assign(wchar_t const*)
+0000000000044f78 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::assign(wchar_t const*, unsigned long)
+0000000000045310 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::assign(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long, unsigned long)
+0000000000045530 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::__init(unsigned long, wchar_t)
+0000000000044b4c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::__init(wchar_t const*, unsigned long)
+0000000000044520 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::__init(wchar_t const*, unsigned long, unsigned long)
+0000000000044894 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::insert(unsigned long, unsigned long, wchar_t)
+0000000000045620 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::insert(unsigned long, wchar_t const*)
+0000000000044c4c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::insert(unsigned long, wchar_t const*, unsigned long)
+00000000000467e8 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::insert(unsigned long, std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long, unsigned long)
+00000000000466a0 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::insert(std::__ndk1::__wrap_iter<wchar_t const*>, wchar_t)
+000000000004679c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::resize(unsigned long, wchar_t)
+0000000000044df8 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::replace(unsigned long, unsigned long, unsigned long, wchar_t)
+000000000004469c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::replace(unsigned long, unsigned long, wchar_t const*)
+00000000000440fc W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::replace(unsigned long, unsigned long, wchar_t const*, unsigned long)
+0000000000046650 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::replace(unsigned long, unsigned long, std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long, unsigned long)
+000000000004505c W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::reserve(unsigned long)
+0000000000045718 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::__grow_by(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long)
+0000000000045840 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::push_back(wchar_t)
+0000000000046398 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::operator=(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&)
+0000000000044b18 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::operator=(wchar_t)
+00000000000445e0 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::basic_string(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&)
+00000000000453d8 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::basic_string(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long, unsigned long, std::__ndk1::allocator<wchar_t> const&)
+00000000000446f0 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::basic_string(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, std::__ndk1::allocator<wchar_t> const&)
+00000000000445e0 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::basic_string(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&)
+00000000000453d8 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::basic_string(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long, unsigned long, std::__ndk1::allocator<wchar_t> const&)
+00000000000446f0 W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::basic_string(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, std::__ndk1::allocator<wchar_t> const&)
+00000000000447cc W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::~basic_string()
+00000000000447cc W std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> >::~basic_string()
+000000000004c8ec T std::__ndk1::future_error::future_error(std::__ndk1::error_code)
+000000000004c8ec T std::__ndk1::future_error::future_error(std::__ndk1::error_code)
+000000000004c980 T std::__ndk1::future_error::~future_error()
+000000000004c978 T std::__ndk1::future_error::~future_error()
+000000000004c978 T std::__ndk1::future_error::~future_error()
+000000000004da9c T std::__ndk1::__get_sp_mut(void const*)
+000000000004b94c T std::__ndk1::system_error::system_error(int, std::__ndk1::error_category const&)
+000000000004b7e8 T std::__ndk1::system_error::system_error(int, std::__ndk1::error_category const&, char const*)
+000000000004b6dc T std::__ndk1::system_error::system_error(int, std::__ndk1::error_category const&, std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+000000000004b62c T std::__ndk1::system_error::system_error(std::__ndk1::error_code)
+000000000004b4dc T std::__ndk1::system_error::system_error(std::__ndk1::error_code, char const*)
+000000000004b2f0 T std::__ndk1::system_error::system_error(std::__ndk1::error_code, std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+000000000004b94c T std::__ndk1::system_error::system_error(int, std::__ndk1::error_category const&)
+000000000004b7e8 T std::__ndk1::system_error::system_error(int, std::__ndk1::error_category const&, char const*)
+000000000004b6dc T std::__ndk1::system_error::system_error(int, std::__ndk1::error_category const&, std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+000000000004b62c T std::__ndk1::system_error::system_error(std::__ndk1::error_code)
+000000000004b4dc T std::__ndk1::system_error::system_error(std::__ndk1::error_code, char const*)
+000000000004b2f0 T std::__ndk1::system_error::system_error(std::__ndk1::error_code, std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+000000000004ba08 T std::__ndk1::system_error::~system_error()
+000000000004ba00 T std::__ndk1::system_error::~system_error()
+000000000004ba00 T std::__ndk1::system_error::~system_error()
+000000000004d4d4 T std::__ndk1::shared_future<void>::operator=(std::__ndk1::shared_future<void> const&)
+000000000004d480 T std::__ndk1::shared_future<void>::~shared_future()
+000000000004d480 T std::__ndk1::shared_future<void>::~shared_future()
+000000000004bb2c T std::__ndk1::error_category::error_category()
+000000000004bb4c T std::__ndk1::error_category::~error_category()
+000000000004bb44 T std::__ndk1::error_category::~error_category()
+000000000004bb44 T std::__ndk1::error_category::~error_category()
+000000000004d840 T std::__ndk1::__shared_count::__add_shared()
+000000000004d864 T std::__ndk1::__shared_count::__release_shared()
+000000000004d830 T std::__ndk1::__shared_count::~__shared_count()
+000000000004d828 T std::__ndk1::__shared_count::~__shared_count()
+000000000004d828 T std::__ndk1::__shared_count::~__shared_count()
+000000000004c88c T std::__ndk1::future_category()
+000000000004aa40 T std::__ndk1::recursive_mutex::lock()
+000000000004aa6c T std::__ndk1::recursive_mutex::unlock()
+000000000004aa8c T std::__ndk1::recursive_mutex::try_lock()
+000000000004a958 T std::__ndk1::recursive_mutex::recursive_mutex()
+000000000004a958 T std::__ndk1::recursive_mutex::recursive_mutex()
+000000000004aa20 T std::__ndk1::recursive_mutex::~recursive_mutex()
+000000000004aa20 T std::__ndk1::recursive_mutex::~recursive_mutex()
+000000000004b258 T std::__ndk1::system_category()
+000000000004c3b0 T std::__ndk1::__thread_struct::notify_all_at_thread_exit(std::__ndk1::condition_variable*, std::__ndk1::mutex*)
+000000000004c4c8 T std::__ndk1::__thread_struct::__make_ready_at_thread_exit(std::__ndk1::__assoc_sub_state*)
+000000000004c330 T std::__ndk1::__thread_struct::__thread_struct()
+000000000004c330 T std::__ndk1::__thread_struct::__thread_struct()
+000000000004c36c T std::__ndk1::__thread_struct::~__thread_struct()
+000000000004c36c T std::__ndk1::__thread_struct::~__thread_struct()
+000000000004b090 T std::__ndk1::generic_category()
+000000000004cde0 T std::__ndk1::__assoc_sub_state::__sub_wait(std::__ndk1::unique_lock<std::__ndk1::mutex>&)
+000000000004ccb4 T std::__ndk1::__assoc_sub_state::__make_ready()
+000000000004cb6c T std::__ndk1::__assoc_sub_state::set_exception(std::exception_ptr)
+000000000004c9ac T std::__ndk1::__assoc_sub_state::__on_zero_shared()
+000000000004cad8 T std::__ndk1::__assoc_sub_state::set_value_at_thread_exit()
+000000000004cc10 T std::__ndk1::__assoc_sub_state::set_exception_at_thread_exit(std::exception_ptr)
+000000000004ccf8 T std::__ndk1::__assoc_sub_state::copy()
+000000000004ce70 T std::__ndk1::__assoc_sub_state::wait()
+000000000004cf14 T std::__ndk1::__assoc_sub_state::__execute()
+000000000004c9bc T std::__ndk1::__assoc_sub_state::set_value()
+000000000004bc08 T std::__ndk1::condition_variable::notify_all()
+000000000004bbe8 T std::__ndk1::condition_variable::notify_one()
+000000000004bc74 T std::__ndk1::condition_variable::__do_timed_wait(std::__ndk1::unique_lock<std::__ndk1::mutex>&, std::__ndk1::chrono::time_point<std::__ndk1::chrono::system_clock, std::__ndk1::chrono::duration<long long, std::__ndk1::ratio<1l, 1000000000l> > >)
+000000000004bc28 T std::__ndk1::condition_variable::wait(std::__ndk1::unique_lock<std::__ndk1::mutex>&)
+000000000004bbc8 T std::__ndk1::condition_variable::~condition_variable()
+000000000004bbc8 T std::__ndk1::condition_variable::~condition_variable()
+000000000004d8f0 T std::__ndk1::__shared_weak_count::__add_weak()
+000000000004d8cc T std::__ndk1::__shared_weak_count::__add_shared()
+000000000004d990 T std::__ndk1::__shared_weak_count::__release_weak()
+000000000004d914 T std::__ndk1::__shared_weak_count::__release_shared()
+000000000004d9e8 T std::__ndk1::__shared_weak_count::lock()
+000000000004d838 T std::__ndk1::__shared_weak_count::~__shared_weak_count()
+000000000004d828 T std::__ndk1::__shared_weak_count::~__shared_weak_count()
+000000000004d828 T std::__ndk1::__shared_weak_count::~__shared_weak_count()
+000000000004bf04 T std::__ndk1::__thread_local_data()
+000000000004ba34 T std::__ndk1::__throw_system_error(int, char const*)
+000000000004ad14 T std::__ndk1::recursive_timed_mutex::lock()
+000000000004ae8c T std::__ndk1::recursive_timed_mutex::unlock()
+000000000004adf0 T std::__ndk1::recursive_timed_mutex::try_lock()
+000000000004aca4 T std::__ndk1::recursive_timed_mutex::recursive_timed_mutex()
+000000000004aca4 T std::__ndk1::recursive_timed_mutex::recursive_timed_mutex()
+000000000004acc0 T std::__ndk1::recursive_timed_mutex::~recursive_timed_mutex()
+000000000004acc0 T std::__ndk1::recursive_timed_mutex::~recursive_timed_mutex()
+00000000000419e4 T std::__ndk1::__throw_runtime_error(char const*)
+000000000004bd14 T std::__ndk1::notify_all_at_thread_exit(std::__ndk1::condition_variable&, std::__ndk1::unique_lock<std::__ndk1::mutex>)
+0000000000047098 T std::__ndk1::stod(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long*)
+0000000000047a90 T std::__ndk1::stod(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long*)
+0000000000046f50 T std::__ndk1::stof(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long*)
+000000000004792c T std::__ndk1::stof(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long*)
+00000000000469bc T std::__ndk1::stoi(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long*, int)
+0000000000047344 T std::__ndk1::stoi(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long*, int)
+0000000000046a90 T std::__ndk1::stol(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long*, int)
+0000000000047418 T std::__ndk1::stol(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long*, int)
+000000000004daf0 T std::__ndk1::align(unsigned long, unsigned long, void*&, unsigned long&)
+000000000004a8e4 T std::__ndk1::mutex::lock()
+000000000004a938 T std::__ndk1::mutex::unlock()
+000000000004a910 T std::__ndk1::mutex::try_lock()
+000000000004a8c4 T std::__ndk1::mutex::~mutex()
+000000000004a8c4 T std::__ndk1::mutex::~mutex()
+00000000000471e0 T std::__ndk1::stold(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long*)
+0000000000047bf4 T std::__ndk1::stold(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long*)
+0000000000046c74 T std::__ndk1::stoll(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long*, int)
+0000000000047618 T std::__ndk1::stoll(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long*, int)
+0000000000046b08 T std::__ndk1::stoul(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long*, int)
+0000000000047490 T std::__ndk1::stoul(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long*, int)
+000000000004cfe8 T std::__ndk1::future<void>::get()
+000000000004cf28 T std::__ndk1::future<void>::future(std::__ndk1::__assoc_sub_state*)
+000000000004cf28 T std::__ndk1::future<void>::future(std::__ndk1::__assoc_sub_state*)
+000000000004cf94 T std::__ndk1::future<void>::~future()
+000000000004cf94 T std::__ndk1::future<void>::~future()
+0000000000046de0 T std::__ndk1::stoull(std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&, unsigned long*, int)
+00000000000477a0 T std::__ndk1::stoull(std::__ndk1::basic_string<wchar_t, std::__ndk1::char_traits<wchar_t>, std::__ndk1::allocator<wchar_t> > const&, unsigned long*, int)
+000000000004be58 T std::__ndk1::thread::hardware_concurrency()
+000000000004bdc4 T std::__ndk1::thread::join()
+000000000004be10 T std::__ndk1::thread::detach()
+000000000004bda4 T std::__ndk1::thread::~thread()
+000000000004bda4 T std::__ndk1::thread::~thread()
+0000000000040b90 W std::__ndk1::__wrap_iter<float*> std::__ndk1::vector<float, std::__ndk1::allocator<float> >::__insert_with_size[abi:ne180000]<float const*, float const*>(std::__ndk1::__wrap_iter<float const*>, float const*, float const*, long)
+0000000000040e74 W std::__ndk1::__wrap_iter<unsigned short*> std::__ndk1::vector<unsigned short, std::__ndk1::allocator<unsigned short> >::__insert_with_size[abi:ne180000]<unsigned short const*, unsigned short const*>(std::__ndk1::__wrap_iter<unsigned short const*>, unsigned short const*, unsigned short const*, long)
+000000000004d2d4 T std::__ndk1::promise<void>::get_future()
+000000000004d39c T std::__ndk1::promise<void>::set_exception(std::exception_ptr)
+000000000004d3fc T std::__ndk1::promise<void>::set_value_at_thread_exit()
+000000000004d420 T std::__ndk1::promise<void>::set_exception_at_thread_exit(std::exception_ptr)
+000000000004d2fc T std::__ndk1::promise<void>::set_value()
+000000000004d074 T std::__ndk1::promise<void>::promise()
+000000000004d074 T std::__ndk1::promise<void>::promise()
+000000000004d0c8 T std::__ndk1::promise<void>::~promise()
+000000000004d0c8 T std::__ndk1::promise<void>::~promise()
+000000000004da54 T std::__ndk1::__sp_mut::lock()
+000000000004da78 T std::__ndk1::__sp_mut::unlock()
+00000000000496c0 T std::__ndk1::to_string(double)
+0000000000049878 T std::__ndk1::to_string(long double)
+0000000000049504 T std::__ndk1::to_string(float)
+0000000000047d6c T std::__ndk1::to_string(int)
+00000000000482e4 T std::__ndk1::to_string(unsigned int)
+0000000000047e9c T std::__ndk1::to_string(long)
+00000000000483a0 T std::__ndk1::to_string(unsigned long)
+00000000000480c0 T std::__ndk1::to_string(long long)
+0000000000048564 T std::__ndk1::to_string(unsigned long long)
+0000000000046838 W std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > std::__ndk1::operator+<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> >(char const*, std::__ndk1::basic_string<char, std::__ndk1::char_traits<char>, std::__ndk1::allocator<char> > const&)
+0000000000050250 T std::bad_cast::bad_cast()
+0000000000050250 T std::bad_cast::bad_cast()
+0000000000050270 T std::bad_cast::~bad_cast()
+0000000000050268 T std::bad_cast::~bad_cast()
+0000000000050268 T std::bad_cast::~bad_cast()
+000000000004e1e0 T std::bad_alloc::bad_alloc()
+000000000004e1e0 T std::bad_alloc::bad_alloc()
+000000000004e1f8 T std::bad_alloc::~bad_alloc()
+000000000004e160 T std::bad_alloc::~bad_alloc()
+000000000004e160 T std::bad_alloc::~bad_alloc()
+000000000004e168 T std::exception::~exception()
+000000000004e160 T std::exception::~exception()
+000000000004e160 T std::exception::~exception()
+0000000000050224 T std::type_info::~type_info()
+000000000005021c T std::type_info::~type_info()
+000000000005021c T std::type_info::~type_info()
+000000000007105c W operator new(unsigned long)
+00000000000710cc W operator new(unsigned long, std::nothrow_t const&)
+0000000000071174 W operator new(unsigned long, std::align_val_t)
+0000000000071208 W operator new(unsigned long, std::align_val_t, std::nothrow_t const&)
+000000000004de6c T std::unexpected()
+000000000004de88 T std::get_terminate()
+000000000004e080 T std::set_terminate(void (*)())
+000000000004ddfc T std::get_unexpected()
+000000000004e04c T std::set_unexpected(void (*)())
+000000000004decc T std::get_new_handler()
+000000000004e0b4 T std::set_new_handler(void (*)())
+000000000004d704 T std::current_exception()
+000000000004d7cc T std::rethrow_exception(std::exception_ptr)
+000000000004d628 T std::uncaught_exception()
+000000000004d64c T std::uncaught_exceptions()
+000000000004de10 T std::terminate()
+000000000007da70 D typeinfo for signed char
+000000000007d930 D typeinfo for bool
+000000000007d9d0 D typeinfo for char
+000000000007de80 D typeinfo for double
+000000000007dde0 D typeinfo for half
+000000000007e010 D typeinfo for char32_t
+000000000007d8e0 D typeinfo for decltype(nullptr)
+000000000007dfc0 D typeinfo for char16_t
+000000000007df70 D typeinfo for char8_t
+000000000007ded0 D typeinfo for long double
+000000000007de30 D typeinfo for float
+000000000007df20 D typeinfo for __float128
+000000000007da20 D typeinfo for unsigned char
+000000000007db60 D typeinfo for int
+000000000007dbb0 D typeinfo for unsigned int
+000000000007dc00 D typeinfo for long
+000000000007dc50 D typeinfo for unsigned long
+000000000007dd40 D typeinfo for __int128
+000000000007e120 D typeinfo for __cxxabiv1::__enum_type_info
+000000000007d778 D typeinfo for __cxxabiv1::__shim_type_info
+000000000007e098 D typeinfo for __cxxabiv1::__array_type_info
+000000000007d790 D typeinfo for __cxxabiv1::__class_type_info
+000000000007d7a8 D typeinfo for __cxxabiv1::__pbase_type_info
+000000000007d7c0 D typeinfo for __cxxabiv1::__pointer_type_info
+000000000007d7d8 D typeinfo for __cxxabiv1::__function_type_info
+000000000007e1d8 D typeinfo for __cxxabiv1::__si_class_type_info
+000000000007e240 D typeinfo for __cxxabiv1::__vmi_class_type_info
+000000000007d878 D typeinfo for __cxxabiv1::__fundamental_type_info
+000000000007d7f0 D typeinfo for __cxxabiv1::__pointer_to_member_type_info
+000000000007d390 D typeinfo for std::__ndk1::bad_weak_ptr
+000000000007d2c0 D typeinfo for std::__ndk1::future_error
+000000000007d150 D typeinfo for std::__ndk1::system_error
+000000000007d240 D typeinfo for std::__ndk1::error_category
+000000000007d3d0 D typeinfo for std::__ndk1::__shared_count
+000000000007d308 D typeinfo for std::__ndk1::__assoc_sub_state
+000000000007d418 D typeinfo for std::__ndk1::__shared_weak_count
+000000000007dd90 D typeinfo for unsigned __int128
+000000000007da80 D typeinfo for signed char*
+000000000007d940 D typeinfo for bool*
+000000000007d9e0 D typeinfo for char*
+000000000007de90 D typeinfo for double*
+000000000007ddf0 D typeinfo for half*
+000000000007e020 D typeinfo for char32_t*
+000000000007d8f0 D typeinfo for decltype(nullptr)*
+000000000007dfd0 D typeinfo for char16_t*
+000000000007df80 D typeinfo for char8_t*
+000000000007dee0 D typeinfo for long double*
+000000000007de40 D typeinfo for float*
+000000000007df30 D typeinfo for __float128*
+000000000007da30 D typeinfo for unsigned char*
+000000000007db70 D typeinfo for int*
+000000000007dbc0 D typeinfo for unsigned int*
+000000000007daa0 D typeinfo for signed char const*
+000000000007d960 D typeinfo for bool const*
+000000000007da00 D typeinfo for char const*
+000000000007deb0 D typeinfo for double const*
+000000000007de10 D typeinfo for half const*
+000000000007e040 D typeinfo for char32_t const*
+000000000007d910 D typeinfo for decltype(nullptr) const*
+000000000007dff0 D typeinfo for char16_t const*
+000000000007dfa0 D typeinfo for char8_t const*
+000000000007df00 D typeinfo for long double const*
+000000000007de60 D typeinfo for float const*
+000000000007df50 D typeinfo for __float128 const*
+000000000007da50 D typeinfo for unsigned char const*
+000000000007db90 D typeinfo for int const*
+000000000007dbe0 D typeinfo for unsigned int const*
+000000000007dc30 D typeinfo for long const*
+000000000007dc80 D typeinfo for unsigned long const*
+000000000007dd70 D typeinfo for __int128 const*
+000000000007ddc0 D typeinfo for unsigned __int128 const*
+000000000007daf0 D typeinfo for short const*
+000000000007db40 D typeinfo for unsigned short const*
+000000000007d8c0 D typeinfo for void const*
+000000000007d9b0 D typeinfo for wchar_t const*
+000000000007dcd0 D typeinfo for long long const*
+000000000007dd20 D typeinfo for unsigned long long const*
+000000000007dc10 D typeinfo for long*
+000000000007dc60 D typeinfo for unsigned long*
+000000000007dd50 D typeinfo for __int128*
+000000000007dda0 D typeinfo for unsigned __int128*
+000000000007dad0 D typeinfo for short*
+000000000007db20 D typeinfo for unsigned short*
+000000000007d8a0 D typeinfo for void*
+000000000007d990 D typeinfo for wchar_t*
+000000000007dcb0 D typeinfo for long long*
+000000000007dd00 D typeinfo for unsigned long long*
+000000000007dac0 D typeinfo for short
+000000000007e398 D typeinfo for std::bad_typeid
+000000000007d5b0 D typeinfo for std::logic_error
+000000000007d6e0 D typeinfo for std::range_error
+000000000007d5c8 D typeinfo for std::domain_error
+000000000007d648 D typeinfo for std::length_error
+000000000007d688 D typeinfo for std::out_of_range
+000000000007d4f0 D typeinfo for std::bad_exception
+000000000007d6c8 D typeinfo for std::runtime_error
+000000000007d720 D typeinfo for std::overflow_error
+000000000007d760 D typeinfo for std::underflow_error
+000000000007d608 D typeinfo for std::invalid_argument
+000000000007d358 D typeinfo for std::nested_exception
+000000000007d520 D typeinfo for std::bad_array_new_length
+000000000007e380 D typeinfo for std::bad_cast
+000000000007d508 D typeinfo for std::bad_alloc
+000000000007d4b8 D typeinfo for std::exception
+000000000007e370 D typeinfo for std::type_info
+000000000007db10 D typeinfo for unsigned short
+000000000007d890 D typeinfo for void
+000000000007d980 D typeinfo for wchar_t
+000000000007dca0 D typeinfo for long long
+000000000007dcf0 D typeinfo for unsigned long long
+0000000000024721 R typeinfo name for signed char
+00000000000246fd R typeinfo name for bool
+000000000002470f R typeinfo name for char
+0000000000024799 R typeinfo name for double
+0000000000024784 R typeinfo name for half
+00000000000247cc R typeinfo name for char32_t
+00000000000246f1 R typeinfo name for decltype(nullptr)
+00000000000247c0 R typeinfo name for char16_t
+00000000000247b4 R typeinfo name for char8_t
+00000000000247a2 R typeinfo name for long double
+0000000000024790 R typeinfo name for float
+00000000000247ab R typeinfo name for __float128
+0000000000024718 R typeinfo name for unsigned char
+000000000002473c R typeinfo name for int
+0000000000024745 R typeinfo name for unsigned int
+000000000002474e R typeinfo name for long
+0000000000024757 R typeinfo name for unsigned long
+0000000000024772 R typeinfo name for __int128
+00000000000247fa R typeinfo name for __cxxabiv1::__enum_type_info
+00000000000245cb R typeinfo name for __cxxabiv1::__shim_type_info
+00000000000247d8 R typeinfo name for __cxxabiv1::__array_type_info
+00000000000245ec R typeinfo name for __cxxabiv1::__class_type_info
+000000000002460e R typeinfo name for __cxxabiv1::__pbase_type_info
+0000000000024630 R typeinfo name for __cxxabiv1::__pointer_type_info
+0000000000024654 R typeinfo name for __cxxabiv1::__function_type_info
+000000000002481b R typeinfo name for __cxxabiv1::__si_class_type_info
+0000000000024840 R typeinfo name for __cxxabiv1::__vmi_class_type_info
+00000000000246c0 R typeinfo name for __cxxabiv1::__fundamental_type_info
+0000000000024679 R typeinfo name for __cxxabiv1::__pointer_to_member_type_info
+000000000002448e R typeinfo name for std::__ndk1::bad_weak_ptr
+000000000002441b R typeinfo name for std::__ndk1::future_error
+0000000000024380 R typeinfo name for std::__ndk1::system_error
+00000000000243ff R typeinfo name for std::__ndk1::error_category
+00000000000244a8 R typeinfo name for std::__ndk1::__shared_count
+0000000000024435 R typeinfo name for std::__ndk1::__assoc_sub_state
+00000000000244c4 R typeinfo name for std::__ndk1::__shared_weak_count
+000000000002477b R typeinfo name for unsigned __int128
+0000000000024723 R typeinfo name for signed char*
+00000000000246ff R typeinfo name for bool*
+0000000000024711 R typeinfo name for char*
+000000000002479b R typeinfo name for double*
+0000000000024787 R typeinfo name for half*
+00000000000247cf R typeinfo name for char32_t*
+00000000000246f4 R typeinfo name for decltype(nullptr)*
+00000000000247c3 R typeinfo name for char16_t*
+00000000000247b7 R typeinfo name for char8_t*
+00000000000247a4 R typeinfo name for long double*
+0000000000024792 R typeinfo name for float*
+00000000000247ad R typeinfo name for __float128*
+000000000002471a R typeinfo name for unsigned char*
+000000000002473e R typeinfo name for int*
+0000000000024747 R typeinfo name for unsigned int*
+0000000000024726 R typeinfo name for signed char const*
+0000000000024702 R typeinfo name for bool const*
+0000000000024714 R typeinfo name for char const*
+000000000002479e R typeinfo name for double const*
+000000000002478b R typeinfo name for half const*
+00000000000247d3 R typeinfo name for char32_t const*
+00000000000246f8 R typeinfo name for decltype(nullptr) const*
+00000000000247c7 R typeinfo name for char16_t const*
+00000000000247bb R typeinfo name for char8_t const*
+00000000000247a7 R typeinfo name for long double const*
+0000000000024795 R typeinfo name for float const*
+00000000000247b0 R typeinfo name for __float128 const*
+000000000002471d R typeinfo name for unsigned char const*
+0000000000024741 R typeinfo name for int const*
+000000000002474a R typeinfo name for unsigned int const*
+0000000000024753 R typeinfo name for long const*
+000000000002475c R typeinfo name for unsigned long const*
+0000000000024777 R typeinfo name for __int128 const*
+0000000000024780 R typeinfo name for unsigned __int128 const*
+000000000002472f R typeinfo name for short const*
+0000000000024738 R typeinfo name for unsigned short const*
+00000000000246ed R typeinfo name for void const*
+000000000002470b R typeinfo name for wchar_t const*
+0000000000024765 R typeinfo name for long long const*
+000000000002476e R typeinfo name for unsigned long long const*
+0000000000024750 R typeinfo name for long*
+0000000000024759 R typeinfo name for unsigned long*
+0000000000024774 R typeinfo name for __int128*
+000000000002477d R typeinfo name for unsigned __int128*
+000000000002472c R typeinfo name for short*
+0000000000024735 R typeinfo name for unsigned short*
+00000000000246ea R typeinfo name for void*
+0000000000024708 R typeinfo name for wchar_t*
+0000000000024762 R typeinfo name for long long*
+000000000002476b R typeinfo name for unsigned long long*
+000000000002472a R typeinfo name for short
+000000000002487f R typeinfo name for std::bad_typeid
+000000000002453b R typeinfo name for std::logic_error
+0000000000024582 R typeinfo name for std::range_error
+000000000002452a R typeinfo name for std::domain_error
+0000000000024560 R typeinfo name for std::length_error
+0000000000024571 R typeinfo name for std::out_of_range
+00000000000244f2 R typeinfo name for std::bad_exception
+0000000000024592 R typeinfo name for std::runtime_error
+00000000000245a4 R typeinfo name for std::overflow_error
+00000000000245b7 R typeinfo name for std::underflow_error
+000000000002454b R typeinfo name for std::invalid_argument
+0000000000024479 R typeinfo name for std::nested_exception
+0000000000024504 R typeinfo name for std::bad_array_new_length
+0000000000024873 R typeinfo name for std::bad_cast
+000000000002451d R typeinfo name for std::bad_alloc
+00000000000244e5 R typeinfo name for std::exception
+0000000000024866 R typeinfo name for std::type_info
+0000000000024733 R typeinfo name for unsigned short
+00000000000246e8 R typeinfo name for void
+0000000000024706 R typeinfo name for wchar_t
+0000000000024760 R typeinfo name for long long
+0000000000024769 R typeinfo name for unsigned long long
+000000000007e0e8 D vtable for __cxxabiv1::__enum_type_info
+000000000007d808 D vtable for __cxxabiv1::__shim_type_info
+000000000007e060 D vtable for __cxxabiv1::__array_type_info
+000000000007e138 D vtable for __cxxabiv1::__class_type_info
+000000000007e258 D vtable for __cxxabiv1::__pbase_type_info
+000000000007e290 D vtable for __cxxabiv1::__pointer_type_info
+000000000007e0b0 D vtable for __cxxabiv1::__function_type_info
+000000000007e188 D vtable for __cxxabiv1::__si_class_type_info
+000000000007e1f0 D vtable for __cxxabiv1::__vmi_class_type_info
+000000000007d840 D vtable for __cxxabiv1::__fundamental_type_info
+000000000007e2c8 D vtable for __cxxabiv1::__pointer_to_member_type_info
+000000000007d368 D vtable for std::__ndk1::bad_weak_ptr
+000000000007d298 D vtable for std::__ndk1::future_error
+000000000007d128 D vtable for std::__ndk1::system_error
+000000000007d1f8 D vtable for std::__ndk1::error_category
+000000000007d3a8 D vtable for std::__ndk1::__shared_count
+000000000007d2d8 D vtable for std::__ndk1::__assoc_sub_state
+000000000007d3e0 D vtable for std::__ndk1::__shared_weak_count
+000000000007e328 D vtable for std::bad_typeid
+000000000007d538 D vtable for std::logic_error
+000000000007d6a0 D vtable for std::range_error
+000000000007d588 D vtable for std::domain_error
+000000000007d620 D vtable for std::length_error
+000000000007d660 D vtable for std::out_of_range
+000000000007d4c8 D vtable for std::bad_exception
+000000000007d560 D vtable for std::runtime_error
+000000000007d6f8 D vtable for std::overflow_error
+000000000007d738 D vtable for std::underflow_error
+000000000007d5e0 D vtable for std::invalid_argument
+000000000007d338 D vtable for std::nested_exception
+000000000007d468 D vtable for std::bad_array_new_length
+000000000007e300 D vtable for std::bad_cast
+000000000007d440 D vtable for std::bad_alloc
+000000000007d490 D vtable for std::exception
+000000000007e350 D vtable for std::type_info
+000000000003f530 W ph::VrEngine::renderFrame(float)::{lambda(ph::Vec3 const&, ph::Vec3 const&, int&, float&, float&, ph::Vec3&)#1}::operator()(ph::Vec3 const&, ph::Vec3 const&, int&, float&, float&, ph::Vec3&) const

@@ -1,0 +1,46 @@
+// 逆向重建的近似构建配置 —— 仅供组织源码参考，不保证直接编译通过
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.pulsar.home'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "dev.pulsar.home"
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName "0.1.0-arm64"
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+    buildFeatures {
+        viewBinding false
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'src/main/AndroidManifest.xml'
+            java.srcDirs = ['src/main/java']
+            res.srcDirs = ['src/main/res']
+            assets.srcDirs = ['src/main/assets']
+            jniLibs.srcDirs = ['src/main/jniLibs']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// 注意：
+// 1. jniLibs/arm64-v8a/libpulsar_home.so 已随本逆向包附带，可链接 native 方法
+// 2. jni/ 目录含 JNI 头文件、符号表和 Ghidra 反编译伪代码，仅供阅读，不参与编译
+// 3. R.java 为反编译产物，实际工程应由 AGP 根据 res/ 自动生成，建议删除后重建
+// 4. 华为 6DoF 运行时库（libarvr_slam.so 等 8 个）需在运行时由用户从 3.5.0.82 原版 APK 导入
